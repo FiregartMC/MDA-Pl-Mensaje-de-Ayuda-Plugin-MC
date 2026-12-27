@@ -15,6 +15,13 @@
 
 Las pruebas automáticas no abren un cliente de Minecraft. Antes de publicar una versión, haz también las manuales.
 
+### Última verificación: 27/12/2026, versión 1.0.0
+
+- Las pruebas automáticas pasan compilando contra Paper 26.1.2, 26.3 y 26.4.1 (beta).
+- El mismo `.jar` se probó en servidores de esas tres versiones con un cliente simulado que usa el protocolo real de Java: envío, respuesta, jugador desconectado, reinicio, permisos, supervisión, respuestas manipuladas y búsqueda de textos en los registros.
+- Bedrock se probó con los formularios reales de Cumulus y un Floodgate simulado.
+- **Falta** la prueba manual con un cliente de Java y con uno de Bedrock a través de Geyser y Floodgate.
+
 ## Manuales
 
 Usa un servidor de pruebas y textos inventados. Necesitas tres cuentas: **A** escribe, **B** tiene `buzon.escucha` y **C** tiene `buzon.supervisor`.
@@ -23,7 +30,7 @@ Usa un servidor de pruebas y textos inventados. Necesitas tres cuentas: **A** es
 
 1. Con A, usa `/buzon`. Se ve el aviso de emergencia con los números.
 2. Escribe un mensaje de varios renglones. "Anónimo" viene elegido.
-3. En la confirmación pulsa **Editar**: el texto sigue ahí. Después envía.
+3. En la confirmación pulsa **Seguir editando**: el texto sigue ahí. Después envía.
 4. Con B, usa `/buzon escucha`, abre el caso y comprueba que no aparece el nombre de A.
 5. Toma el caso, responde, vuelve atrás desde la vista previa y luego envía.
 6. Con A, lee la respuesta: la firma es "Equipo de escucha".
