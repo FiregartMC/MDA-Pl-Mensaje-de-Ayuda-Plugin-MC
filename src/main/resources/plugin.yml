@@ -1,0 +1,29 @@
+name: MDA-Pl
+version: '${version}'
+main: com.firegartmc.mdapl.MdaPlugin
+description: '${descripcion}'
+author: FiregartMC
+website: https://github.com/FiregartMC/MDA-Pl-Mensaje-de-Ayuda-Plugin-MC
+api-version: '26.1'
+softdepend: [floodgate]
+libraries:
+  - org.xerial:sqlite-jdbc:${sqlite}
+
+commands:
+  buzon:
+    description: Abre el buzón de escucha.
+    usage: /buzon
+
+permissions:
+  buzon.usar:
+    description: Abrir el buzón, escribir mensajes y ver los propios.
+    default: true
+  buzon.escucha:
+    description: Leer y responder mensajes del buzón. Se asigna a mano, ni los OP lo tienen.
+    default: false
+  buzon.supervisor:
+    description: Revisar respuestas reportadas. Se asigna a mano, ni los OP lo tienen.
+    default: false
+  buzon.admin:
+    description: Recargar la configuración. No permite leer mensajes.
+    default: op

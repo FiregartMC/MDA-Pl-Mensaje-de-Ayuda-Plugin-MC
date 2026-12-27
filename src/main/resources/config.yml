@@ -1,0 +1,164 @@
+# MDA Pl - Buzón de escucha entre jugadores
+#
+# Este plugin NO es un servicio de emergencia ni sustituye a profesionales.
+# Después de cambiar algo usa /buzon recargar.
+
+emergencia:
+  # Aparece siempre en el menú principal, antes de enviar y cuando se alcanza un límite.
+  # <linea> y <emergencias> se reemplazan por los dos números de abajo.
+  # Si lo dejas vacío, el plugin usa el texto original: el aviso no se puede quitar.
+  mensaje: "Este buzón no es para emergencias y puede tardar. En México: Línea de la Vida <linea>, gratis, 24 horas. Peligro inmediato: <emergencias>"
+  linea: "800 911 2000"
+  emergencias: "911"
+
+  # Botón "Líneas de ayuda por país". Puedes quitar, cambiar o añadir países.
+  #
+  # Buscados en fuentes públicas el 27/12/2026, sin llamar a ninguno. Los números cambian:
+  # compruébalos antes de abrir el buzón y vuelve a hacerlo cada pocos meses. Donde dice
+  # "confirma" las fuentes no coincidían, eran antiguas o no se encontró la página oficial.
+  paises:
+    mexico:
+      nombre: "México"
+      emergencias: "911"
+      lineas:
+        - "Línea de la Vida: 800 911 2000 (gratis, 24 horas)"
+    argentina:
+      nombre: "Argentina"
+      emergencias: "911 (policía) o 107 (ambulancia)"
+      lineas:
+        - "Línea nacional de salud mental: 0800 999 0091 (gratis, 24 horas)"
+        - "Centro de Asistencia al Suicida: 135 en Buenos Aires y Gran Buenos Aires, 0800 345 1435 en el resto del país (confirma el horario)"
+    bolivia:
+      nombre: "Bolivia"
+      emergencias: "110 (policía)"
+      lineas:
+        - "Familia Segura, de UNICEF: 800 11 30 40 (gratis, de 6:00 a 24:00, confirma el horario)"
+    brasil:
+      nombre: "Brasil"
+      emergencias: "190 (policía) o 192 (ambulancia)"
+      lineas:
+        - "CVV: 188 (gratis, 24 horas, en portugués)"
+    chile:
+      nombre: "Chile"
+      emergencias: "131 (ambulancia) o 133 (Carabineros)"
+      lineas:
+        - "Prevención del suicidio: *4141 desde celular (gratis, 24 horas)"
+        - "Salud Responde: 600 360 7777 (24 horas)"
+    colombia:
+      nombre: "Colombia"
+      emergencias: "123"
+      lineas:
+        - "Línea 106 de salud mental: 106 (gratis, 24 horas)"
+    costa-rica:
+      nombre: "Costa Rica"
+      emergencias: "911"
+      lineas:
+        - "Aquí Estoy, del Colegio de Psicología: 800 273 7869 (horario limitado, confirma el horario)"
+    cuba:
+      nombre: "Cuba"
+      emergencias: "106 (policía) o 104 (ambulancia)"
+      lineas:
+        - "Línea confidencial de apoyo psicológico: 103 (gratis, confirma el número y el horario)"
+    ecuador:
+      nombre: "Ecuador"
+      emergencias: "911"
+      lineas:
+        - "Ministerio de Salud: 171, opción 6 (gratis, todos los días de 7:00 a 20:00)"
+    el-salvador:
+      nombre: "El Salvador"
+      emergencias: "911 o 132 (emergencias médicas)"
+      lineas:
+        - "Ministerio de Salud: 131 (gratis, confirma el número y el horario)"
+    guatemala:
+      nombre: "Guatemala"
+      emergencias: "110 (policía), 122 o 123 (bomberos y ambulancia)"
+      lineas:
+        - "No encontramos una línea nacional confirmada. Acude al hospital más cercano o llama a emergencias."
+    honduras:
+      nombre: "Honduras"
+      emergencias: "911"
+      lineas:
+        - "Teléfono de la Esperanza: 150 (gratis, horario limitado, confirma el horario)"
+    nicaragua:
+      nombre: "Nicaragua"
+      emergencias: "118 (policía)"
+      lineas:
+        - "Ministerio de la Familia: 133 (orientación a niñez, adolescencia y familias)"
+    panama:
+      nombre: "Panamá"
+      emergencias: "911"
+      lineas:
+        - "Ministerio de Salud: 169, opción 2 (confirma el horario)"
+        - "MIDES: 147 (gratis, 24 horas)"
+    paraguay:
+      nombre: "Paraguay"
+      emergencias: "911"
+      lineas:
+        - "Línea de crisis en salud mental: 155 (gratis, 24 horas)"
+    peru:
+      nombre: "Perú"
+      emergencias: "105 (policía) o 106 (ambulancia, SAMU)"
+      lineas:
+        - "Línea 113 Salud: 113, opción 5 (gratis, 24 horas)"
+    puerto-rico:
+      nombre: "Puerto Rico"
+      emergencias: "911"
+      lineas:
+        - "Línea PAS: 988 o 1 800 981 0023 (gratis, 24 horas)"
+    republica-dominicana:
+      nombre: "República Dominicana"
+      emergencias: "911"
+      lineas:
+        - "Línea de salud mental: 811 (gratis; antes era 809 200 1400, confirma el horario)"
+    uruguay:
+      nombre: "Uruguay"
+      emergencias: "911"
+      lineas:
+        - "Línea Vida: 0800 0767 o *0767 desde celular (gratis, 24 horas)"
+    venezuela:
+      nombre: "Venezuela"
+      emergencias: "911"
+      lineas:
+        - "PsicoLínea, de la UCAB: 0800 258 6867 (gratis, confirma el número y el horario)"
+
+limites:
+  # Mensajes nuevos por persona cada 24 horas. 0 = sin límite.
+  casos-por-dia: 3
+  # Casos sin cerrar que puede tener una persona. 0 = sin límite.
+  casos-abiertos: 3
+  # Segundos entre un envío y el siguiente.
+  espera-segundos: 60
+  # Mensajes de seguimiento que puede añadir el jugador a cada caso.
+  seguimientos-por-caso: 2
+  # Caracteres. Máximo 4000.
+  longitud-mensaje: 1500
+  longitud-respuesta: 1500
+
+bloqueos:
+  # Días que dura un bloqueo de envíos. 0 = hasta que alguien lo quite.
+  dias: 7
+
+privacidad:
+  # Los casos se borran solos, con sus respuestas, al cumplir estos días. Mínimo 1.
+  dias-retencion: 30
+
+avisos:
+  # Segundos después de entrar para avisar de que hay novedades.
+  segundos-tras-entrar: 5
+  # Cada cuántos minutos se recuerda al equipo que hay casos pendientes. 0 = nunca.
+  # No se avisa al instante a propósito: así no se deduce quién acaba de escribir.
+  recordatorio-equipo-minutos: 15
+
+menus:
+  elementos-por-pagina: 8
+
+# Temas que se ofrecen al escribir. La clave de la izquierda se guarda en la base de datos;
+# el texto de la derecha es lo que se ve y se puede cambiar cuando quieras.
+temas:
+  animo: "Cómo me siento"
+  familia: "Familia"
+  amistades: "Amistades"
+  escuela: "Escuela o trabajo"
+  pareja: "Pareja"
+  acoso: "Acoso o burlas"
+  otro: "Otro tema"

@@ -1,0 +1,17 @@
+.gradle/
+build/
+out/
+bin/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+
+# Datos de un servidor de pruebas: nunca subir la base de datos.
+run/
+*.db
+*.db-*
+logs/
