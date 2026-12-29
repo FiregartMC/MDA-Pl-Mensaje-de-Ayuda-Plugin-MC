@@ -15,11 +15,14 @@ final class ConexionListener implements Listener {
     private final MenuService menus;
     private final Equipo equipo;
     private final Consumer<UUID> alEntrar;
+    private final Consumer<UUID> alSalir;
 
-    ConexionListener(MenuService menus, Equipo equipo, Consumer<UUID> alEntrar) {
+    ConexionListener(MenuService menus, Equipo equipo, Consumer<UUID> alEntrar,
+                     Consumer<UUID> alSalir) {
         this.menus = menus;
         this.equipo = equipo;
         this.alEntrar = alEntrar;
+        this.alSalir = alSalir;
     }
 
     @EventHandler
@@ -32,5 +35,6 @@ final class ConexionListener implements Listener {
         UUID jugador = evento.getPlayer().getUniqueId();
         menus.olvidar(jugador);
         equipo.salio(jugador);
+        alSalir.accept(jugador);
     }
 }

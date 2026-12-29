@@ -4,9 +4,11 @@ import static com.firegartmc.mdapl.config.Textos.dato;
 
 import com.firegartmc.mdapl.config.Ajustes;
 import com.firegartmc.mdapl.config.Textos;
+import com.firegartmc.mdapl.menu.Icono;
 import com.firegartmc.mdapl.menu.MenuService;
 import com.firegartmc.mdapl.menu.MenuView;
 import com.firegartmc.mdapl.menu.MenuView.Boton;
+import com.firegartmc.mdapl.menu.Parrafo;
 import com.firegartmc.mdapl.modelo.Pagina;
 import com.firegartmc.mdapl.servicio.BuzonService;
 import com.firegartmc.mdapl.util.TextoPrivado;
@@ -52,9 +54,37 @@ abstract class Flujo {
         return textos().de(clave, datos);
     }
 
-    /** El aviso con los números de ayuda. Encabeza todo lo que tenga que ver con enviar. */
-    protected Component emergencia() {
-        return textos().emergencia(ajustes());
+    protected Icono icono(String clave) {
+        return contexto.iconos().get().de(clave);
+    }
+
+    /** Un texto como párrafo. */
+    protected Parrafo parrafo(String clave, TagResolver... datos) {
+        return Parrafo.de(texto(clave, datos));
+    }
+
+    /** Un texto como párrafo, con un objeto al lado en Java. */
+    protected Parrafo parrafoCon(String icono, String clave, TagResolver... datos) {
+        return new Parrafo(icono(icono), texto(clave, datos));
+    }
+
+    /** Los renglones de una lista como párrafos aparte. */
+    protected List<Parrafo> parrafos(String clave, TagResolver... datos) {
+        return textos().parrafos(clave, datos).stream().map(Parrafo::de).toList();
+    }
+
+    /** El aviso de que esto no es para emergencias. */
+    protected Parrafo emergencia() {
+        return Parrafo.de(textos().emergencia(ajustes()));
+    }
+
+    /** El aviso y, si el idioma del juego dice de qué país es, un renglón con su línea de ayuda. */
+    protected List<Parrafo> emergenciaCon(Player jugador) {
+        List<Parrafo> partes = new ArrayList<>();
+        partes.add(emergencia());
+        ajustes().paisSegun(jugador.locale()).ifPresent(pais -> partes.add(parrafo("general.linea-del-pais",
+            dato("pais", pais.nombre()), dato("linea", pais.breve()), dato("emergencias", pais.emergencias()))));
+        return partes;
     }
 
     protected Component tema(String clave) {
@@ -70,13 +100,26 @@ abstract class Flujo {
         return FECHA.format(dia);
     }
 
-    protected Boton boton(String clave, Runnable accion) {
-        return new Boton(texto(clave), accion);
+    /** Botón cuya explicación, si la tiene, está en la misma clave terminada en "-detalle". */
+    protected Boton boton(String icono, String clave, Runnable accion, TagResolver... datos) {
+        String detalle = clave + "-detalle";
+        return new Boton(icono(icono), texto(clave, datos), textos().existe(detalle) ? texto(detalle, datos) : null,
+            accion);
     }
 
-    /** Un mensaje de la conversación: firma y texto. */
-    protected Component burbuja(Component firma, Component contenido) {
-        return Component.text().append(firma).append(Component.newline()).append(contenido).build();
+    protected Boton volver(Runnable accion) {
+        return boton("volver", "general.volver", accion);
+    }
+
+    /** Marca lo que tiene algo sin ver. */
+    protected Component conNovedad(boolean novedad, Component etiqueta) {
+        return novedad ? texto("general.novedad").append(etiqueta) : etiqueta;
+    }
+
+    /** Un mensaje de la conversación: quién lo escribió, dibujado y firmado, y el texto. */
+    protected Parrafo burbuja(String icono, Component firma, Component contenido) {
+        return new Parrafo(icono(icono),
+            Component.text().append(firma).append(Component.newline()).append(contenido).build());
     }
 
     protected Component firmaEquipo(String clave) {
@@ -84,22 +127,22 @@ abstract class Flujo {
     }
 
     /** Añade "página X de Y" y los botones para moverse. */
-    protected void paginar(Pagina<?> pagina, List<Component> cuerpo, List<Boton> botones, String textoPagina,
+    protected void paginar(Pagina<?> pagina, List<Parrafo> cuerpo, List<Boton> botones, String textoPagina,
                            IntConsumer ir) {
         if (pagina.total() > 1) {
-            cuerpo.add(texto(textoPagina, dato("numero", pagina.numero()), dato("total", pagina.total())));
+            cuerpo.add(parrafo(textoPagina, dato("numero", pagina.numero()), dato("total", pagina.total())));
         }
         if (pagina.hayAnterior()) {
-            botones.add(boton("general.anterior", () -> ir.accept(pagina.numero() - 1)));
+            botones.add(boton("anterior", "general.anterior", () -> ir.accept(pagina.numero() - 1)));
         }
         if (pagina.haySiguiente()) {
-            botones.add(boton("general.siguiente", () -> ir.accept(pagina.numero() + 1)));
+            botones.add(boton("siguiente", "general.siguiente", () -> ir.accept(pagina.numero() + 1)));
         }
     }
 
     /** Pantalla corta con un botón para seguir. */
-    protected void mensaje(Player jugador, Component titulo, List<Component> cuerpo, Runnable volver) {
-        menus().menu(jugador, new MenuView(titulo, cuerpo, List.of(boton("general.volver", volver)), 1));
+    protected void mensaje(Player jugador, Component titulo, List<Parrafo> cuerpo, Runnable volver) {
+        menus().menu(jugador, new MenuView(titulo, cuerpo, List.of(volver(volver)), 1));
     }
 
     /**
@@ -121,9 +164,9 @@ abstract class Flujo {
     }
 
     private void error(Player jugador) {
-        List<Component> cuerpo = new ArrayList<>();
-        cuerpo.add(texto("general.error"));
-        cuerpo.add(emergencia());
+        List<Parrafo> cuerpo = new ArrayList<>();
+        cuerpo.add(parrafo("general.error"));
+        cuerpo.addAll(emergenciaCon(jugador));
         menus().menu(jugador, new MenuView(texto("general.error-titulo"), cuerpo, List.of(), 1));
     }
 
@@ -132,6 +175,7 @@ abstract class Flujo {
         if (persona.hasPermission(permiso)) {
             return false;
         }
+        menus().cerrar(persona);
         persona.sendMessage(texto("chat.sin-permiso"));
         return true;
     }

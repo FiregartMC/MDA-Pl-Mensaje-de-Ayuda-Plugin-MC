@@ -4,9 +4,10 @@ import java.util.List;
 import net.kyori.adventure.text.Component;
 
 /** Pantalla con texto y una lista de botones. Cada elemento del cuerpo es un párrafo. */
-public record MenuView(Component titulo, List<Component> cuerpo, List<Boton> botones, int columnas) {
+public record MenuView(Component titulo, List<Parrafo> cuerpo, List<Boton> botones, int columnas) {
 
-    public record Boton(Component etiqueta, Runnable accion) {
+    /** @param detalle explicación corta, o null: en Java sale al pasar el ratón y en Bedrock, debajo */
+    public record Boton(Icono icono, Component etiqueta, Component detalle, Runnable accion) {
     }
 
     public MenuView {

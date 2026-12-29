@@ -2,6 +2,8 @@ package com.firegartmc.mdapl.modelo;
 
 /** Filtros de la bandeja de escucha. */
 public enum Filtro {
+    /** Lo que espera a alguien: lo mismo que cuentan los avisos. */
+    POR_ATENDER(null),
     TODOS(null),
     NUEVO(EstadoCaso.NUEVO),
     LEIDO(EstadoCaso.LEIDO),
@@ -23,6 +25,6 @@ public enum Filtro {
 
     /** Nombre que se usa en messages.yml. */
     public String clave() {
-        return name().toLowerCase(java.util.Locale.ROOT);
+        return name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
     }
 }

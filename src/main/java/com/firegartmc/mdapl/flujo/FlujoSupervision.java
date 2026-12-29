@@ -5,14 +5,17 @@ import static com.firegartmc.mdapl.config.Textos.dato;
 import com.firegartmc.mdapl.menu.ConfirmView;
 import com.firegartmc.mdapl.menu.MenuView;
 import com.firegartmc.mdapl.menu.MenuView.Boton;
+import com.firegartmc.mdapl.menu.Parrafo;
 import com.firegartmc.mdapl.modelo.CasoReportado;
 import com.firegartmc.mdapl.modelo.Mensaje;
+import com.firegartmc.mdapl.modelo.Resolucion;
 import com.firegartmc.mdapl.modelo.ResumenReporte;
 import com.firegartmc.mdapl.servicio.Permisos;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 
 /** Pantallas de supervisión: solo respuestas reportadas. */
@@ -34,19 +37,19 @@ public final class FlujoSupervision extends Flujo {
             return;
         }
         esperar(persona, "listar los reportes", servicio().reportes(persona.getUniqueId(), pagina), lista -> {
-            List<Component> cuerpo = new ArrayList<>();
+            List<Parrafo> cuerpo = new ArrayList<>();
             List<Boton> botones = new ArrayList<>();
-            cuerpo.add(texto("supervision.texto"));
+            cuerpo.add(parrafoCon("supervision", "supervision.texto"));
             if (lista.elementos().isEmpty()) {
-                cuerpo.add(texto("supervision.vacio"));
+                cuerpo.add(parrafo("supervision.vacio"));
             }
             for (ResumenReporte reporte : lista.elementos()) {
-                botones.add(new Boton(texto("supervision.renglon", dato("codigo", reporte.codigo()),
-                    dato("motivo", motivo(reporte.motivo())), dato("fecha", fecha(reporte.fecha()))),
-                    () -> reporte(persona, reporte.id(), lista.numero())));
+                botones.add(boton("reporte", "supervision.renglon",
+                    () -> reporte(persona, reporte.id(), lista.numero()), dato("codigo", reporte.codigo()),
+                    dato("motivo", motivo(reporte.motivo())), dato("fecha", fecha(reporte.fecha()))));
             }
             paginar(lista, cuerpo, botones, "bandeja.pagina", numero -> lista(persona, numero));
-            botones.add(boton("general.volver", () -> volverAlBuzon.accept(persona)));
+            botones.add(volver(() -> volverAlBuzon.accept(persona)));
             menus().menu(persona, new MenuView(texto("supervision.titulo"), cuerpo, botones, 1));
         });
     }
@@ -58,12 +61,12 @@ public final class FlujoSupervision extends Flujo {
         Runnable volver = () -> lista(persona, pagina);
         esperar(persona, "abrir un reporte", servicio().abrirReporte(persona.getUniqueId(), id), encontrado -> {
             if (encontrado.isEmpty()) {
-                mensaje(persona, texto("supervision.titulo"), List.of(texto("supervision.no-existe")), volver);
+                mensaje(persona, texto("supervision.titulo"), List.of(parrafo("supervision.no-existe")), volver);
                 return;
             }
             CasoReportado reporte = encontrado.get();
-            List<Component> cuerpo = new ArrayList<>();
-            cuerpo.add(texto("supervision.datos", dato("motivo", motivo(reporte.motivo())),
+            List<Parrafo> cuerpo = new ArrayList<>();
+            cuerpo.add(parrafoCon("reporte", "supervision.datos", dato("motivo", motivo(reporte.motivo())),
                 dato("tema", tema(reporte.resumen().tema())),
                 dato("tipo", texto("tipos." + reporte.resumen().tipo().clave()))));
             for (Mensaje mensaje : reporte.mensajes()) {
@@ -72,28 +75,31 @@ public final class FlujoSupervision extends Flujo {
                 }
                 Component firma = mensaje.id() == reporte.mensajeReportado() ? texto("supervision.reportada")
                     : mensaje.delEquipo() ? firmaEquipo("caso.equipo") : texto("caso.jugador");
-                cuerpo.add(burbuja(firma, privado(mensaje.texto())));
+                cuerpo.add(burbuja(mensaje.delEquipo() ? "equipo" : "autor", firma, privado(mensaje.texto())));
             }
             Runnable reabrir = () -> reporte(persona, id, pagina);
             menus().menu(persona, new MenuView(
                 texto("supervision.caso-titulo", dato("codigo", reporte.resumen().codigo())), cuerpo, List.of(
-                boton("supervision.retirar", () -> resolver(persona, id, true, volver, reabrir)),
-                boton("supervision.descartar", () -> resolver(persona, id, false, volver, reabrir)),
-                boton("general.volver", volver)), 1));
+                resolver(persona, id, Resolucion.RETIRAR, volver, reabrir),
+                resolver(persona, id, Resolucion.PAUSAR, volver, reabrir),
+                resolver(persona, id, Resolucion.DESCARTAR, volver, reabrir),
+                volver(volver)), 1));
         });
     }
 
-    private void resolver(Player persona, long id, boolean retirar, Runnable alTerminar, Runnable cancelar) {
-        String accion = retirar ? "supervision.retirar" : "supervision.descartar";
-        menus().confirmar(persona, new ConfirmView(texto(accion + "-titulo"), List.of(texto(accion + "-texto")),
+    private Boton resolver(Player persona, long id, Resolucion resolucion, Runnable alTerminar, Runnable cancelar) {
+        String accion = "supervision." + resolucion.clave();
+        TagResolver dias = dato("dias", ajustes().limites().diasPausa());
+        return boton(resolucion.clave(), accion, () -> menus().confirmar(persona, new ConfirmView(
+            texto(accion + "-titulo", dias), List.of(parrafoCon(resolucion.clave(), accion + "-texto", dias)),
             texto("supervision.confirmar"), texto("general.cancelar"), () -> {
                 if (!sinPermiso(persona, Permisos.SUPERVISOR)) {
                     esperar(persona, "resolver un reporte",
-                        servicio().resolver(persona.getUniqueId(), id, retirar), hecho -> mensaje(persona,
+                        servicio().resolver(persona.getUniqueId(), id, resolucion), hecho -> mensaje(persona,
                             texto("supervision.titulo"),
-                            List.of(texto(hecho ? "supervision.hecho" : "supervision.no-existe")), alTerminar));
+                            List.of(parrafo(hecho ? "supervision.hecho" : "supervision.no-existe")), alTerminar));
                 }
-            }, cancelar));
+            }, cancelar)), dias);
     }
 
     private Component motivo(String clave) {

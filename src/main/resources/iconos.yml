@@ -1,0 +1,78 @@
+# Dibujos de los botones y las pantallas de MDA Pl. Todo sale del juego normal, sin paquete de recursos.
+#
+#   simbolo: se ve en los botones de Java. Uno que esté en la letra del juego, o "" para ninguno.
+#   java:    objeto que acompaña a los textos en Java, como writable_book. "" para ninguno.
+#   bedrock: textura del juego en los botones de Bedrock, como textures/items/paper. "" para ninguna.
+#
+# Después de cambiar algo usa /buzon recargar. Si borras una línea se usa la original.
+
+# false = todo sin dibujos.
+activados: true
+
+menus:
+  buzon: {simbolo: "✉", java: "writable_book", bedrock: "textures/items/book_writable"}
+  escribir: {simbolo: "✎", java: "writable_book", bedrock: "textures/items/book_writable"}
+  mensajes: {simbolo: "✉", java: "paper", bedrock: "textures/ui/icon_mail"}
+  respirar: {simbolo: "☁", java: "feather", bedrock: "textures/items/feather"}
+  lineas: {simbolo: "☎", java: "bell", bedrock: "textures/items/villagebell"}
+  pais: {simbolo: "", java: "", bedrock: "textures/ui/world_glyph_color"}
+  privacidad: {simbolo: "⚿", java: "tripwire_hook", bedrock: "textures/ui/icon_lock"}
+  ajustes: {simbolo: "⚙", java: "comparator", bedrock: "textures/ui/icon_setting"}
+  escucha: {simbolo: "❤", java: "bell", bedrock: "textures/ui/heart_new"}
+  supervision: {simbolo: "⚖", java: "spyglass", bedrock: "textures/items/spyglass"}
+  volver: {simbolo: "↩", java: "", bedrock: "textures/ui/arrowLeft"}
+  anterior: {simbolo: "", java: "", bedrock: "textures/ui/arrowLeft"}
+  siguiente: {simbolo: "", java: "", bedrock: "textures/ui/arrowRight"}
+
+  # Conversación y casos propios
+  autor: {simbolo: "", java: "paper", bedrock: ""}
+  equipo: {simbolo: "", java: "book", bedrock: ""}
+  enviado: {simbolo: "✔", java: "lime_dye", bedrock: "textures/ui/check"}
+  espera: {simbolo: "⌛", java: "clock", bedrock: "textures/items/clock_item"}
+  seguimiento: {simbolo: "✎", java: "writable_book", bedrock: "textures/items/book_writable"}
+  ayudo: {simbolo: "♥", java: "poppy", bedrock: "textures/ui/heart_new"}
+  no-ayudo: {simbolo: "☁", java: "", bedrock: "textures/items/feather"}
+  reportar: {simbolo: "⚑", java: "red_banner", bedrock: "textures/ui/WarningGlyph"}
+  cerrar-caso: {simbolo: "✔", java: "lime_dye", bedrock: "textures/ui/check"}
+  borrar: {simbolo: "✖", java: "barrier", bedrock: "textures/ui/icon_trash"}
+
+  # Equipo de escucha
+  bandeja: {simbolo: "✉", java: "blue_shulker_box", bedrock: "textures/ui/icon_mail"}
+  mis-casos: {simbolo: "★", java: "name_tag", bedrock: "textures/items/name_tag"}
+  disponible: {simbolo: "●", java: "lime_dye", bedrock: "textures/items/dye_powder_lime"}
+  ausente: {simbolo: "☾", java: "gray_dye", bedrock: "textures/items/dye_powder_gray"}
+  guia: {simbolo: "ℹ", java: "book", bedrock: "textures/items/book_normal"}
+  estadisticas: {simbolo: "▤", java: "map", bedrock: "textures/items/map_filled"}
+  bloqueos: {simbolo: "⊘", java: "barrier", bedrock: "textures/ui/mute_on"}
+  filtro: {simbolo: "▾", java: "hopper", bedrock: "textures/ui/magnifyingGlass"}
+  filtro-por-atender: {simbolo: "", java: "", bedrock: "textures/items/villagebell"}
+  filtro-todos: {simbolo: "", java: "", bedrock: "textures/items/book_enchanted"}
+  filtro-nuevo: {simbolo: "", java: "", bedrock: "textures/ui/icon_mail"}
+  filtro-leido: {simbolo: "", java: "", bedrock: "textures/items/book_written"}
+  filtro-tomado: {simbolo: "", java: "", bedrock: "textures/items/lead"}
+  filtro-respondido: {simbolo: "", java: "", bedrock: "textures/ui/comment"}
+  filtro-cerrado: {simbolo: "", java: "", bedrock: "textures/ui/check"}
+  filtro-mios: {simbolo: "", java: "", bedrock: "textures/items/name_tag"}
+  tomar: {simbolo: "☞", java: "lead", bedrock: "textures/items/lead"}
+  soltar: {simbolo: "↺", java: "lead", bedrock: "textures/ui/refresh"}
+  pasar: {simbolo: "➜", java: "compass", bedrock: "textures/ui/FriendsIcon"}
+  responder: {simbolo: "✎", java: "writable_book", bedrock: "textures/items/book_writable"}
+  plantilla: {simbolo: "❐", java: "paper", bedrock: "textures/items/paper"}
+  bloquear: {simbolo: "⊘", java: "barrier", bedrock: "textures/ui/mute_on"}
+  desbloquear: {simbolo: "✔", java: "lime_dye", bedrock: "textures/ui/mute_off"}
+
+  # Supervisión
+  reporte: {simbolo: "⚑", java: "red_banner", bedrock: "textures/ui/WarningGlyph"}
+  retirar: {simbolo: "✖", java: "shears", bedrock: "textures/items/shears"}
+  pausar: {simbolo: "☾", java: "clock", bedrock: "textures/items/clock_item"}
+  descartar: {simbolo: "✔", java: "lime_dye", bedrock: "textures/ui/check"}
+
+# Una entrada por cada tema de config.yml. Los que no estén aquí usan la de "otro".
+temas:
+  animo: {simbolo: "☁", java: "allium", bedrock: "textures/blocks/flower_allium"}
+  familia: {simbolo: "⌂", java: "campfire", bedrock: "textures/items/campfire"}
+  amistades: {simbolo: "☺", java: "cookie", bedrock: "textures/items/cookie"}
+  escuela: {simbolo: "✎", java: "feather", bedrock: "textures/items/feather"}
+  pareja: {simbolo: "♥", java: "poppy", bedrock: "textures/blocks/flower_rose"}
+  acoso: {simbolo: "▲", java: "cobweb", bedrock: "textures/blocks/web"}
+  otro: {simbolo: "✦", java: "amethyst_shard", bedrock: "textures/items/amethyst_shard"}

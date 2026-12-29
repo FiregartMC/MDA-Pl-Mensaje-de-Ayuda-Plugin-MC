@@ -1,31 +1,69 @@
 # Textos de MDA Pl, en formato MiniMessage: https://docs.papermc.io/adventure/minimessage/format
+#
 # Las palabras entre <> como <codigo> se reemplazan solas. Una lista se muestra como renglones.
-# Si borras un texto se usa el original.
+# Si borras un texto se usa el original. Después de cambiar algo usa /buzon recargar.
+#
+# Un botón puede llevar una explicación corta en la misma clave terminada en "-detalle": en Java
+# sale al pasar el ratón y en Bedrock, debajo del nombre. Vale para cualquier botón.
+
+# No cambies este número: sirve para poner al día el archivo cuando actualices el plugin.
+version: 2
+
+# Lo que va delante de cada mensaje del plugin en el chat. Admite todo MiniMessage, por ejemplo:
+#   "<gradient:#ff7eb3:#7afcff><b>MiServidor</b></gradient> <dark_gray>»</dark_gray> "
+#   "<rainbow>[Ayuda]</rainbow> "
+#   ""   (sin prefijo)
+# Puedes usarlo en cualquier otro texto escribiendo <prefijo>.
+prefijo: "<gradient:#d8a7ff:#8fd3ff><b>Buzón</b></gradient> <dark_gray>»</dark_gray> "
+
+# Los colores del buzón. Cambia uno aquí y cambia en todas las pantallas. En cualquier texto se usan
+# como <principal> o <suave>. Puedes añadir los tuyos: solo minúsculas, números y guiones.
+paleta:
+  principal: "#d8a7ff"
+  acento: "#8fd3ff"
+  suave: "#bdb8b8"
+  tenue: "#909090"
+  bien: "#8fe3a8"
+  aviso: "#ffd98a"
+  alerta: "#ff9a9a"
 
 chat:
-  novedades: "<aqua>[Buzón]</aqua> <white>Tienes novedades en tu buzón. Escribe <yellow>/buzon</yellow>"
-  equipo-pendientes: "<aqua>[Buzón]</aqua> <white>Casos por atender: <cantidad>. Escribe <yellow>/buzon escucha</yellow>"
-  supervision-pendientes: "<aqua>[Buzón]</aqua> <white>Reportes por revisar: <cantidad>. Escribe <yellow>/buzon supervision</yellow>"
-  sin-permiso: "<red>No tienes permiso para abrir esta sección."
+  novedades: "<prefijo>Tienes novedades en tu buzón. <suave>Escribe</suave> <click:run_command:'/buzon'><acento>/buzon</acento></click>"
+  equipo-nuevo: "<prefijo>Hay un mensaje nuevo por atender. <suave>En espera: <cantidad>. Escribe</suave> <click:run_command:'/buzon escucha'><acento>/buzon escucha</acento></click>"
+  equipo-pendientes: "<prefijo>Mensajes por atender: <aviso><cantidad></aviso>. <suave>Escribe</suave> <click:run_command:'/buzon escucha'><acento>/buzon escucha</acento></click>"
+  equipo-pasado: "<prefijo>Alguien del equipo te pasó un caso. <suave>Escribe</suave> <click:run_command:'/buzon escucha'><acento>/buzon escucha</acento></click>"
+  equipo-en-pausa: "<prefijo>Supervisión te apartó del equipo de escucha por unos días. <suave>Escribe</suave> <click:run_command:'/buzon escucha'><acento>/buzon escucha</acento></click>"
+  supervision-pendientes: "<prefijo>Reportes por revisar: <aviso><cantidad></aviso>. <suave>Escribe</suave> <click:run_command:'/buzon supervision'><acento>/buzon supervision</acento></click>"
+  sin-permiso: "<prefijo><alerta>No tienes permiso para abrir esta sección."
   solo-jugadores: "Este comando solo se puede usar dentro del juego."
-  uso: "<yellow>Escribe solo /buzon y usa el menú. No pongas tu mensaje en el comando, porque quedaría en los registros del servidor."
-  recargado: "<green>Configuración recargada."
-  fallo-menu: "<red>No se pudo abrir el menú. Escribe /buzon para intentarlo de nuevo."
+  uso: "<prefijo><aviso>Escribe solo /buzon y usa el menú. No pongas tu mensaje en el comando, porque quedaría en los registros del servidor."
+  recargado: "<prefijo><bien>Configuración recargada."
+  fallo-menu: "<prefijo><alerta>No se pudo abrir el menú. Escribe /buzon para intentarlo de nuevo."
+
+# Los mismos avisos encima de la barra de objetos.
+barra:
+  novedades: "<principal>Novedades en tu buzón</principal> <suave>· /buzon"
+  equipo-nuevo: "<principal>Mensaje nuevo por atender</principal> <suave>· /buzon escucha"
+  equipo-pendientes: "<principal>Mensajes por atender: <cantidad></principal> <suave>· /buzon escucha"
+  equipo-pasado: "<principal>Te pasaron un caso</principal> <suave>· /buzon escucha"
+  equipo-en-pausa: "<aviso>Estás en pausa como parte del equipo"
+  supervision-pendientes: "<principal>Reportes por revisar: <cantidad></principal> <suave>· /buzon supervision"
 
 general:
   firma-equipo: "Equipo de escucha"
   anonimo: "Anónimo"
   tema-desconocido: "Otro tema"
-  volver: "Volver"
-  cerrar: "Cerrar"
+  volver: "<suave>Volver"
+  cerrar: "<suave>Cerrar"
   cancelar: "Cancelar"
   continuar: "Continuar"
   anterior: "« Anterior"
   siguiente: "Siguiente »"
-  novedad: "<gold>●</gold> "
+  novedad: "<aviso>●</aviso> "
   error-titulo: "Algo falló"
-  error: "<red>No se pudo completar. Inténtalo de nuevo en un momento."
-  aviso-emergencia: "<gold>⚠ <mensaje>"
+  error: "<alerta>No se pudo completar. Inténtalo de nuevo en un momento."
+  aviso-emergencia: "<suave><mensaje>"
+  linea-del-pais: "<tenue>En <pais>: <linea> · Emergencias <emergencias>"
 
 estados:
   nuevo: "Nuevo"
@@ -36,10 +74,10 @@ estados:
 
 # Cómo ve los mismos estados quien escribió el caso.
 estados-jugador:
-  nuevo: "Enviado, sin leer"
+  nuevo: "Enviado"
   leido: "Leído"
-  tomado: "Alguien lo está atendiendo"
-  respondido: "Tiene respuesta"
+  tomado: "Alguien lo atiende"
+  respondido: "Con respuesta"
   cerrado: "Cerrado"
 
 tipos:
@@ -47,96 +85,158 @@ tipos:
   consejo: "Quiero un consejo"
 
 principal:
-  titulo: "Buzón de escucha"
+  titulo: "<gradient:#d8a7ff:#8fd3ff>Buzón de escucha"
   texto:
-    - "Aquí puedes contar algo que te pesa y otras personas del servidor te leerán."
-    - "<gray>Quienes responden son jugadores voluntarios. No son profesionales ni los sustituyen."
-  novedades: "<green>Tienes novedades en <cantidad> de tus mensajes."
-  escribir: "Escribir un mensaje"
+    - "<principal>Un lugar tranquilo para soltar lo que te pesa.</principal>"
+    - "Escribe lo que quieras contar y alguien del servidor te leerá."
+    - "<suave>Quienes responden son jugadores voluntarios, no profesionales."
+  novedades: "<bien>Tienes novedades en <cantidad> de tus mensajes."
+  escribir: "<principal>Escribir un mensaje"
+  escribir-detalle: "Anónimo, salvo que elijas lo contrario"
   mis-mensajes: "Mis mensajes"
-  lineas: "Líneas de ayuda por país"
+  mis-mensajes-detalle: "Tus casos y sus respuestas"
+  respirar: "Un respiro"
+  respirar-detalle: "Una pausa corta para respirar"
+  lineas: "Líneas de ayuda"
+  lineas-detalle: "Teléfonos de cada país"
   privacidad: "Privacidad"
-  escucha: "Panel de escucha"
-  supervision: "Supervisión"
+  privacidad-detalle: "Quién puede ver qué"
+  ajustes: "Mis avisos"
+  ajustes-detalle: "Qué avisos recibes y si suenan"
+  escucha: "<bien>Panel de escucha"
+  escucha-detalle: "Mensajes por atender: <cantidad>"
+  supervision: "<aviso>Supervisión"
+  supervision-detalle: "Respuestas reportadas"
 
 lineas:
   titulo: "Líneas de ayuda"
-  texto: "Elige un país. <gray>Los números pueden cambiar; si uno no responde, llama a emergencias."
+  texto: "Elige un país. <suave>Los números pueden cambiar; si uno no responde, llama a emergencias."
   titulo-pais: "<pais>"
-  emergencias: "<red>Peligro inmediato: <white><numero>"
-  linea: "<white><linea>"
+  emergencias: "<alerta>Peligro inmediato</alerta>\n<numero>"
+  linea: "<acento>·</acento> <linea>"
 
 privacidad:
   titulo: "Privacidad"
   texto:
-    - "Tu mensaje es anónimo para quien lo lee: no ve tu nombre ni ningún dato tuyo, salvo que elijas mostrar tu nombre."
-    - "No es un secreto absoluto: el servidor guarda un identificador de tu cuenta para entregarte la respuesta y aplicar los límites. Quien administra la base de datos podría saber quién eres."
-    - "No escribas datos personales: nombres reales, direcciones, teléfonos, escuela ni redes sociales."
-    - "Tus mensajes se borran solos a los <dias> días, y puedes borrarlos antes."
+    - "<principal>Anónimo para quien te lee.</principal> No ve tu nombre ni ningún dato tuyo, salvo que elijas mostrar tu nombre."
+    - "<principal>No es un secreto absoluto.</principal> El servidor guarda un identificador de tu cuenta para entregarte la respuesta y aplicar los límites. Quien administra la base de datos podría saber quién eres."
+    - "<principal>No escribas datos personales:</principal> nombres reales, direcciones, teléfonos, escuela ni redes sociales."
+    - "<principal>No se queda para siempre.</principal> Tus mensajes se borran solos a los <dias> días, y puedes borrarlos antes."
+
+ajustes:
+  titulo: "Mis avisos"
+  texto: "Elige qué quieres que te avise el buzón. <suave>Los avisos nunca muestran lo que dice un mensaje."
+  avisos: "Novedades de mis mensajes"
+  equipo: "Mensajes y reportes por atender"
+  sonido: "Que los avisos suenen"
+  guardar: "Guardar"
+  hecho: "<bien>Listo, guardado."
+
+respirar:
+  titulo: "Un respiro"
+  texto:
+    - "Una pausa guiada de <segundos> segundos. Sigue el ritmo que verás en la pantalla."
+    - "<suave>Ponte antes en un lugar seguro del juego. Si te incomoda, para y respira normal; /buzon la termina."
+  empezar: "Empezar"
+  inhala: "<acento>Inhala"
+  sosten: "<principal>Sostén"
+  suelta: "<bien>Suelta el aire"
+  vuelta: "<suave><numero> de <total>"
+  barra: "<principal><lleno></principal><dark_gray><vacio></dark_gray>"
+  fin: "<principal>Bien hecho"
+  fin-detalle: "<suave>Vuelve cuando quieras con /buzon"
 
 escribir:
   titulo: "Escribir un mensaje"
+  elegir-tema: "<principal>¿De qué quieres hablar?</principal>\n<suave>No hace falta que encaje perfecto. Luego puedes cambiarlo."
   privacidad:
-    - "<gray>Es anónimo para quien lo lee, pero quien administra la base de datos podría identificarte."
-    - "<gray>No incluyas datos personales: nombres reales, direcciones, teléfonos, escuela ni redes."
-  sin-equipo: "<yellow>Ahora no hay nadie de escucha disponible. Tu mensaje se guardará, pero la respuesta puede tardar más."
+    - "<suave>Es anónimo para quien lo lee, pero quien administra la base de datos podría identificarte. No incluyas datos personales: nombres reales, direcciones, teléfonos, escuela ni redes."
+  sin-equipo: "<aviso>Ahora no hay nadie de escucha disponible. Tu mensaje se guardará, pero la respuesta puede tardar más."
+  horario: "<suave>Suele haber alguien: <horario>"
   campo-tema: "Tema"
   campo-tipo: "¿Qué necesitas?"
+  campo-prisa: "¿Cuándo te gustaría que lo lean?"
+  prisa-calma: "Con calma"
+  prisa-pronto: "Pronto, si se puede"
   campo-firma: "¿Cómo quieres aparecer?"
   firma-anonimo: "Anónimo"
   firma-nombre: "Con mi nombre (<nombre>)"
   campo-texto: "Tu mensaje (hasta <maximo> caracteres)"
   pista: "Escribe con calma"
   revisar: "Revisar antes de enviar"
-  vacio: "<red>Escribe algo antes de continuar."
-  largo: "<red>Tu mensaje tiene <actual> caracteres y el máximo es <maximo>. No se ha perdido: acórtalo un poco."
-  no-seguro: "<yellow>Por ahora no se puede escribir en el buzón: el servidor está registrando los datos de los menús y tu mensaje quedaría expuesto. Avisa a quien administra el servidor."
+  vacio: "<alerta>Escribe algo antes de continuar."
+  largo: "<alerta>Tu mensaje tiene <actual> caracteres y el máximo es <maximo>. No se ha perdido: acórtalo un poco."
+  no-seguro: "<aviso>Por ahora no se puede escribir en el buzón: el servidor está registrando los datos de los menús y tu mensaje quedaría expuesto. Avisa a quien administra el servidor."
   confirmar-titulo: "¿Enviar este mensaje?"
-  resumen: "<gray>Tema: <white><tema></white>\nNecesitas: <white><tipo></white>\nApareces como: <white><firma></white>"
+  resumen: "<suave>Tema:</suave> <tema>\n<suave>Necesitas:</suave> <tipo>\n<suave>Apareces como:</suave> <firma>"
+  resumen-pronto: "<suave>Pediste que lo lean pronto. Saldrá antes en la bandeja, pero no podemos prometer cuándo."
   enviar: "Enviar"
   editar: "Seguir editando"
   enviado-titulo: "Mensaje enviado"
-  enviado: "<green>Gracias por contarlo. Tu caso es <white><codigo></white>."
-  enviado-detalle: "Cuando haya novedades te avisaremos. Puedes verlas en Mis mensajes."
+  enviado: "<bien>Gracias por contarlo.</bien>\nTu caso es <principal><codigo></principal>."
+  enviado-detalle: "<suave>Te avisaremos cuando haya novedades. Las verás en Mis mensajes."
 
 limites:
   titulo: "Ahora no se puede enviar"
   bloqueado: "Tus envíos están en pausa por ahora. Aún puedes ver tus mensajes anteriores."
   espera: "Espera <dato> segundos antes de enviar otra vez."
   limite-diario: "Ya enviaste <dato> mensajes en las últimas 24 horas. Podrás escribir de nuevo más tarde."
-  casos-abiertos: "Tienes <dato> casos abiertos. Espera respuesta o borra alguno para escribir otro."
+  casos-abiertos: "Tienes <dato> casos abiertos. Espera respuesta, o cierra o borra alguno para escribir otro."
   sin-seguimientos: "Ya usaste los <dato> mensajes de seguimiento de este caso."
   no-disponible: "Ese caso ya no está disponible."
-  ayuda: "<white>Si necesitas hablar con alguien ahora, usa las líneas de ayuda."
+  ayuda: "Si necesitas hablar con alguien ahora, aquí tienes las líneas de ayuda de cada país."
   borrador: "Volver a mi borrador"
 
 mis-mensajes:
   titulo: "Mis mensajes"
-  pagina: "<gray>Página <numero> de <total>"
+  texto: "Elige uno para ver la conversación."
+  pagina: "<suave>Página <numero> de <total>"
   vacio: "Aún no has enviado mensajes, o ya se borraron."
-  renglon: "<codigo> · <tema> · <estado>"
+  renglon: "<tema> <suave>· <estado>"
+  renglon-detalle: "Caso <codigo> · <fecha>"
 
 caso-propio:
   titulo: "Caso <codigo>"
-  datos: "<gray>Tema: <white><tema></white>\nEstado: <white><estado></white>\nApareces como: <white><firma></white>"
-  tu: "<aqua>Tú"
-  equipo: "<green><firma>"
-  retirado: "<gray><i>Supervisión retiró esta respuesta. Otra persona podrá atenderte."
-  reporte-pendiente: "<gray><i>Reportaste esta respuesta. Está en revisión."
-  reporte-revisado: "<gray><i>Supervisión ya revisó tu reporte."
-  seguimiento: "Añadir un mensaje (quedan <cantidad>)"
+  datos: "<suave>Tema:</suave> <tema>\n<suave>Estado:</suave> <estado>\n<suave>Apareces como:</suave> <firma>"
+  tu: "<acento>Tú"
+  equipo: "<principal><firma>"
+  retirado: "<suave><i>Supervisión retiró esta respuesta. Otra persona podrá atenderte."
+  reporte-pendiente: "<suave><i>Reportaste esta respuesta. Está en revisión."
+  reporte-revisado: "<suave><i>Supervisión ya revisó tu reporte."
+  valorar: "<bien>¿Te ayudó?"
+  valorar-detalle: "Díselo al equipo de escucha"
+  seguimiento: "Añadir un mensaje"
+  seguimiento-detalle: "Te quedan <cantidad>"
   reportar: "Reportar una respuesta"
-  borrar: "Borrar este caso"
+  reportar-detalle: "La revisa otra persona, sin saber quién eres"
+  cerrar: "Cerrar este caso"
+  cerrar-detalle: "Si ya no lo necesitas, sin borrarlo"
+  borrar: "<alerta>Borrar este caso"
+  borrar-detalle: "Con todos sus mensajes"
   no-existe: "Ese caso ya no existe. Puede que se haya borrado."
+
+valorar:
+  titulo: "¿Te ayudó?"
+  texto: "Tu respuesta le sirve al equipo para escuchar mejor. <suave>No cambia nada en tu caso."
+  si: "<bien>Sí, me ayudó"
+  poco: "No mucho"
+  gracias: "<bien>Qué bueno. Gracias por decirlo."
+  gracias-no: "Gracias por decirlo. <suave>Si quieres, añade un mensaje a tu caso o mira las líneas de ayuda."
+
+cerrar-propio:
+  titulo: "¿Cerrar el caso <codigo>?"
+  texto: "Ya no podrás añadir mensajes, pero seguirás viendo la conversación hasta que se borre."
+  si: "Cerrar caso"
+  hecho: "<bien>Caso cerrado. Cuídate mucho."
 
 seguimiento:
   titulo: "Añadir un mensaje"
   confirmar-titulo: "¿Enviar este mensaje?"
-  enviado: "<green>Mensaje añadido al caso <white><codigo></white>."
+  enviado: "<bien>Mensaje añadido al caso</bien> <principal><codigo></principal>."
 
 reportar:
   titulo: "Reportar una respuesta"
-  texto: "Una persona de supervisión leerá este caso. No verá quién eres. <gray>Tampoco sabrá nada de esto quien respondió hasta que se revise."
+  texto: "Una persona de supervisión leerá este caso. No verá quién eres. <suave>Tampoco sabrá nada de esto quien respondió hasta que se revise."
   campo-respuesta: "¿Qué respuesta?"
   opcion-respuesta: "Respuesta <numero>"
   campo-motivo: "Motivo"
@@ -147,49 +247,74 @@ reportar:
     peligroso: "Da un consejo peligroso"
     otro: "Otro motivo"
   confirmar-titulo: "¿Reportar esta respuesta?"
-  confirmar: "Motivo: <motivo>"
+  confirmar: "<suave>Motivo:</suave> <motivo>"
   enviar: "Reportar"
-  hecho: "<green>Reporte enviado. Gracias por avisar."
+  hecho: "<bien>Reporte enviado. Gracias por avisar."
   imposible: "Esa respuesta ya se reportó o ya no existe."
 
 borrar:
   titulo: "¿Borrar el caso <codigo>?"
-  texto: "Se borrarán tus mensajes, las respuestas y los reportes de este caso. No se puede deshacer."
+  texto: "Se borrarán tus mensajes, las respuestas y los reportes de este caso. <aviso>No se puede deshacer."
   si: "Borrar"
-  hecho: "<green>El caso se borró."
+  hecho: "<bien>El caso se borró."
 
 escucha:
-  titulo: "Panel de escucha"
-  disponible: "<green>Estás disponible. Quien escriba sabrá que hay alguien."
-  ausente: "<yellow>Estás ausente."
-  pendientes: "Casos por atender: <cantidad>"
-  recordatorio: "<gray>No juzgues, no diagnostiques, no pidas datos. Lee la guía si tienes dudas."
-  marcar-disponible: "Marcarme disponible"
+  titulo: "<gradient:#8fe3a8:#8fd3ff>Panel de escucha"
+  disponible: "<bien>Estás disponible.</bien> Quien escriba sabrá que hay alguien."
+  ausente: "<aviso>Estás ausente.</aviso> Recibes los avisos, pero quien escriba verá que no hay nadie disponible."
+  pendientes: "Mensajes por atender: <aviso><cantidad>"
+  al-dia: "Todo al día. No hay mensajes esperando."
+  en-pausa: "<aviso>Supervisión retiró una de tus respuestas y te dio una pausa hasta el <fecha>.</aviso>\nMientras tanto no verás casos. <suave>Lee la guía antes de volver, y habla con quien administra el servidor si crees que es un error."
+  recordatorio: "<suave>No juzgues, no diagnostiques, no pidas datos. Si dudas, lee la guía."
+  marcar-disponible: "<bien>Marcarme disponible"
+  marcar-disponible-detalle: "Quien escriba sabrá que hay alguien"
   marcar-ausente: "Marcarme ausente"
-  bandeja: "Bandeja"
+  marcar-ausente-detalle: "Los avisos siguen llegando"
+  bandeja: "<principal>Por atender"
+  bandeja-detalle: "En espera: <cantidad>"
   mis-casos: "Mis casos"
+  mis-casos-detalle: "Los que tomaste tú"
   guia: "Guía para escuchar"
+  guia-detalle: "Seis ideas antes de responder"
+  estadisticas: "Cómo va el buzón"
+  estadisticas-detalle: "Totales, sin nombres ni casos"
   bloqueos: "Envíos bloqueados"
+  bloqueos-detalle: "Volver a permitir envíos"
+
+estadisticas:
+  titulo: "Cómo va el buzón"
+  casos: "<suave>Esperando:</suave> <aviso><esperando></aviso>\n<suave>En atención:</suave> <atencion>\n<suave>Respondidos:</suave> <respondidos>\n<suave>Cerrados:</suave> <cerrados>"
+  tiempo: "<suave>Tiempo habitual hasta la primera respuesta:</suave> <tiempo>"
+  sin-tiempo: "aún no hay datos"
+  minutos: "<cantidad> min"
+  horas: "<cantidad> h"
+  dias: "<cantidad> días"
+  ayudo: "<suave>Dijeron que les ayudó:</suave> <bien><si></bien>\n<suave>Dijeron que no mucho:</suave> <no>"
+  nota: "<suave>Solo cuenta lo que sigue guardado, hasta <dias> días."
 
 guia:
   titulo: "Guía para escuchar"
   texto:
-    - "<green>Escucha sin juzgar.</green> Agradece la confianza y reconoce lo que siente la persona."
-    - "<green>No diagnostiques</green> ni recomiendes medicinas. No eres su terapeuta."
-    - "<green>No prometas secreto absoluto.</green> Quien administra la base de datos podría identificar a la persona."
-    - "<green>No pidas datos personales</green> ni lleves la plática a privado, Discord u otra red."
-    - "<green>Si hay riesgo</green> de que se haga daño o alguien le haga daño, dile con calma que hable hoy con un adulto de confianza y que llame a una línea de ayuda. No intentes resolverlo a solas."
-    - "<gray>Si un caso te afecta, suéltalo o pásalo. También puedes pedir ayuda."
+    - "<principal>Escucha sin juzgar.</principal> Agradece la confianza y reconoce lo que siente la persona."
+    - "<principal>No diagnostiques</principal> ni recomiendes medicinas. No eres su terapeuta."
+    - "<principal>No prometas secreto absoluto.</principal> Quien administra la base de datos podría identificar a la persona."
+    - "<principal>No pidas datos personales</principal> ni lleves la plática a privado, Discord u otra red."
+    - "<principal>Si hay riesgo</principal> de que se haga daño o alguien le haga daño, dile con calma que hable hoy con un adulto de confianza y que llame a una línea de ayuda de su país. Las tiene en /buzon lineas. No intentes resolverlo a solas."
+    - "<principal>Cuídate tú también.</principal> Si un caso te afecta, suéltalo o pásalo. También puedes pedir ayuda."
 
 bandeja:
   titulo: "Bandeja: <filtro>"
-  pagina: "<gray>Página <numero> de <total>"
-  vacio: "No hay casos con este filtro."
-  renglon: "<codigo> · <tema> · <estado> · <fecha>"
+  texto: "Elige un caso para leerlo."
+  pagina: "<suave>Página <numero> de <total>"
+  vacio: "No hay casos aquí."
+  pronto: "<aviso>Pronto</aviso> · "
+  renglon: "<tema> <suave>· <estado>"
+  renglon-detalle: "<codigo> · <tipo> · <fecha>"
   cambiar-filtro: "Filtrar: <filtro>"
   filtros-titulo: "Filtrar la bandeja"
   filtros-texto: "Elige qué casos quieres ver."
   filtros:
+    por-atender: "Por atender"
     todos: "Todos"
     nuevo: "Nuevos"
     leido: "Leídos"
@@ -200,25 +325,34 @@ bandeja:
 
 caso:
   titulo: "Caso <codigo>"
-  datos: "<gray>Tema: <white><tema></white>\nNecesita: <white><tipo></white>\nDe: <white><autor></white>\nEstado: <white><estado></white>\nLo atiende: <white><asignado></white>\nRecibido: <white><fecha></white>"
-  solo-leer: "<yellow>Esta persona solo pidió que la leyeran. Responde si hace falta, por ejemplo para dar una línea de ayuda."
-  bloqueado: "<red>Los envíos están bloqueados desde este caso."
+  datos: "<suave>Tema:</suave> <tema>\n<suave>Necesita:</suave> <tipo>\n<suave>De:</suave> <autor>\n<suave>Estado:</suave> <estado>\n<suave>Lo atiende:</suave> <asignado>\n<suave>Recibido:</suave> <fecha>"
+  pronto: "<aviso>Pidió que lo lean pronto."
+  solo-leer: "<aviso>Solo pidió que le leyeran. Responde si hace falta, por ejemplo para dar una línea de ayuda."
+  bloqueado: "<alerta>Los envíos están bloqueados desde este caso."
+  ayudo: "<bien>Dijo que la respuesta le ayudó."
+  no-ayudo: "<suave>Dijo que la respuesta no le ayudó mucho."
   asignado:
     nadie: "Nadie"
     mia: "Tú"
     otra: "Otra persona del equipo"
-  jugador: "<aqua>Quien escribe"
-  equipo: "<green><firma>"
-  tomar: "Tomar el caso"
+  jugador: "<acento>Quien escribe"
+  equipo: "<principal><firma>"
+  tomar: "<bien>Tomar el caso"
+  tomar-detalle: "Lo atiendes tú"
   soltar: "Soltar el caso"
+  soltar-detalle: "Vuelve a la bandeja"
   pasar: "Pasar a otra persona"
-  responder: "Responder"
+  pasar-detalle: "Le llegará un aviso"
+  responder: "<principal>Responder"
+  responder-detalle: "Firmas como equipo, sin tu nombre"
   cerrar: "Cerrar el caso"
-  bloquear: "Bloquear envíos"
+  cerrar-detalle: "Ya no admite más mensajes"
+  bloquear: "<alerta>Bloquear envíos"
+  bloquear-detalle: "Sin saber de quién son"
   desbloquear: "Permitir envíos"
 
 acciones:
-  ok: "<green>Listo."
+  ok: "<bien>Listo."
   no-existe: "Ese caso ya no existe."
   ya-tomado: "Otra persona tomó este caso antes."
   no-es-tuyo: "Este caso ya no lo llevas tú."
@@ -226,21 +360,39 @@ acciones:
 
 responder:
   titulo: "Responder al caso <codigo>"
-  recordatorio: "<gray>Sin juzgar, sin diagnosticar, sin pedir datos ni pasar a privado. Si hay riesgo, recomienda un adulto de confianza y estas líneas:"
+  plantillas: "Puedes empezar en blanco o con una plantilla. <suave>Cámbiala con tus palabras: se nota cuando alguien escribe de verdad."
+  en-blanco: "<principal>Empezar en blanco"
+  recordatorio: "<suave>Sin juzgar, sin diagnosticar, sin pedir datos ni pasar a privado. Si hay riesgo, recomienda un adulto de confianza y las líneas de /buzon lineas."
   campo-texto: "Tu respuesta (hasta <maximo> caracteres)"
   pista: "Gracias por contarlo..."
   revisar: "Ver cómo quedará"
   confirmar-titulo: "Vista previa"
-  confirmar: "<gray>El jugador lo verá así, sin tu nombre:"
+  confirmar: "<suave>El jugador lo verá así, sin tu nombre:"
   enviar: "Enviar respuesta"
-  hecho: "<green>Respuesta enviada."
+  hecho: "<bien>Respuesta enviada. Gracias por escuchar."
+
+# Puntos de partida para responder. Puedes cambiarlas, quitarlas o añadir las tuyas. El texto se
+# copia tal cual en el cuadro de respuesta, así que aquí no valen colores.
+plantillas:
+  escuchar:
+    nombre: "Agradecer y escuchar"
+    texto: "Gracias por confiar en este espacio para contarlo. Suena a que lo estás pasando mal, y tiene sentido que te sientas así."
+  preguntar:
+    nombre: "Pedir que cuente más"
+    texto: "Gracias por escribir. Quiero entenderte bien: ¿qué es lo que más te pesa de todo esto? Cuéntame solo lo que quieras, sin nombres ni datos."
+  animar:
+    nombre: "Animar a hablar con alguien"
+    texto: "Gracias por contarlo. No tienes que cargar con esto a solas. ¿Hay algún adulto de confianza con quien puedas hablarlo hoy?"
+  riesgo:
+    nombre: "Hay riesgo: líneas de ayuda"
+    texto: "Gracias por decirlo, es importante. Me preocupa tu seguridad y este buzón no puede ayudarte con la rapidez que mereces. Por favor, habla hoy con un adulto de confianza y llama a una línea de ayuda de tu país: están en /buzon lineas. Si el peligro es ahora, llama a emergencias."
 
 pasar:
   titulo: "Pasar el caso <codigo>"
-  texto: "Elige a quién pasarlo. <gray>Si esa persona no puede llevarlo, el caso volverá a la bandeja."
+  texto: "Elige a quién pasarlo. <suave>Si esa persona no puede llevarlo, el caso volverá a la bandeja."
   nadie: "No hay otra persona del equipo conectada. Puedes soltar el caso para que vuelva a la bandeja."
   disponible: "<nombre>"
-  ausente: "<nombre> (ausente)"
+  ausente: "<nombre> <suave>(ausente)"
 
 cerrar-caso:
   titulo: "¿Cerrar el caso <codigo>?"
@@ -263,19 +415,26 @@ bloqueos:
   si: "Permitir"
 
 supervision:
-  titulo: "Supervisión"
-  texto: "Respuestas reportadas. <gray>No verás quién escribió ni quién respondió. Los reportes sobre tus propias respuestas los revisa otra persona."
+  titulo: "<gradient:#ffd98a:#d8a7ff>Supervisión"
+  texto: "Respuestas reportadas. <suave>No verás quién escribió ni quién respondió. Los reportes sobre tus propias respuestas los revisa otra persona."
   vacio: "No hay reportes por revisar."
-  renglon: "<codigo> · <motivo> · <fecha>"
+  renglon: "<motivo>"
+  renglon-detalle: "Caso <codigo> · <fecha>"
   caso-titulo: "Reporte del caso <codigo>"
-  datos: "<gray>Motivo: <white><motivo></white>\nTema: <white><tema></white>\nNecesitaba: <white><tipo></white>"
-  reportada: "<red>▶ Respuesta reportada"
+  datos: "<suave>Motivo:</suave> <motivo>\n<suave>Tema:</suave> <tema>\n<suave>Necesitaba:</suave> <tipo>"
+  reportada: "<alerta>▶ Respuesta reportada"
   retirar: "Retirar la respuesta"
-  descartar: "Dejarla como está"
+  retirar-detalle: "El caso vuelve a la bandeja"
   retirar-titulo: "¿Retirar la respuesta?"
   retirar-texto: "El jugador dejará de verla y el caso volverá a la bandeja para otra persona."
+  pausar: "<alerta>Retirar y dar una pausa"
+  pausar-detalle: "Quien respondió no atenderá en <dias> días"
+  pausar-titulo: "¿Retirar y dar una pausa?"
+  pausar-texto: "Se retira la respuesta y quien la escribió no podrá atender casos durante <dias> días. No sabrás quién es. Los casos que tenía sin responder vuelven a la bandeja."
+  descartar: "Dejarla como está"
+  descartar-detalle: "La respuesta sigue visible"
   descartar-titulo: "¿Dejar la respuesta?"
   descartar-texto: "El reporte se marcará como revisado y la respuesta seguirá visible."
   confirmar: "Confirmar"
-  hecho: "<green>Reporte resuelto."
+  hecho: "<bien>Reporte resuelto."
   no-existe: "Ese reporte ya se resolvió o ya no existe."

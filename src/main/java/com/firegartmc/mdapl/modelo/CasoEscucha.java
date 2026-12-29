@@ -10,7 +10,7 @@ import java.util.List;
  *                       bloqueo vino de otro caso, porque revelaría que comparten autor
  */
 public record CasoEscucha(ResumenCaso resumen, String nombre, Asignacion asignacion, boolean enviosBloqueados,
-                          List<Mensaje> mensajes) {
+                          Valoracion valoracion, List<Mensaje> mensajes) {
 
     public CasoEscucha {
         mensajes = List.copyOf(mensajes);

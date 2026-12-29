@@ -2,6 +2,7 @@ package com.firegartmc.mdapl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -10,7 +11,9 @@ import static org.mockito.Mockito.when;
 import com.firegartmc.mdapl.menu.Campo;
 import com.firegartmc.mdapl.menu.ConfirmView;
 import com.firegartmc.mdapl.menu.FormView;
+import com.firegartmc.mdapl.menu.Icono;
 import com.firegartmc.mdapl.menu.MenuView;
+import com.firegartmc.mdapl.menu.Parrafo;
 import com.firegartmc.mdapl.menu.bedrock.BedrockMenuService;
 import com.firegartmc.mdapl.util.RegistroSeguro;
 import com.firegartmc.mdapl.util.TextoPrivado;
@@ -50,7 +53,7 @@ class BedrockMenuServiceTest {
             enviado = llamada.<FormBuilder<?, ?, ?>>getArgument(1).build();
             return true;
         });
-        menus = new BedrockMenuService(floodgate, (operacion, tarea) -> registro.proteger(operacion, tarea), registro,
+        menus = new BedrockMenuService(floodgate, (operacion, ticks, tarea) -> registro.proteger(operacion, tarea), registro,
             fallos::add);
     }
 
@@ -68,12 +71,17 @@ class BedrockMenuServiceTest {
     @Test
     void unMenuEsUnSimpleForm() throws Exception {
         menus.menu(jugador, new MenuView(Component.text("Título"),
-            List.of(Component.text("uno", NamedTextColor.RED), Component.text("dos")),
-            List.of(new MenuView.Boton(Component.text("A", NamedTextColor.RED), () -> hechos.add("A")),
-                new MenuView.Boton(Component.text("B"), () -> hechos.add("B"))), 1));
+            List.of(Parrafo.de(Component.text("uno", NamedTextColor.RED)), Parrafo.de(Component.text("dos"))),
+            List.of(new MenuView.Boton(Icono.NINGUNO, Component.text("A", NamedTextColor.RED), null,
+                    () -> hechos.add("A")),
+                new MenuView.Boton(new Icono("✉", "paper", "textures/items/paper"), Component.text("B"),
+                    Component.text("detalle"), () -> hechos.add("B"))), 1));
         SimpleForm formulario = (SimpleForm) enviado;
         assertEquals("§cuno§r\n\ndos", formulario.content());
         assertEquals("A", formulario.buttons().getFirst().text());
+        assertNull(formulario.buttons().getFirst().image());
+        assertEquals("§lB§r\n§8detalle", formulario.buttons().getLast().text());
+        assertEquals("textures/items/paper", formulario.buttons().getLast().image().data());
         contesta("1");
         assertEquals(List.of("B"), hechos);
         contesta("");
@@ -97,18 +105,19 @@ class BedrockMenuServiceTest {
         List<Campo.Valor> valores = List.of(new Campo.Valor("x", Component.text("X")),
             new Campo.Valor("y", Component.text("Y")));
         menus.formulario(jugador, new FormView(Component.text("F"),
-            List.of(Component.text("párrafo 1"), Component.text("párrafo 2")),
-            List.of(new Campo.Opcion("opcion", Component.text("o"), valores, 0),
+            List.of(Parrafo.de(Component.text("párrafo 1")), Parrafo.de(Component.text("párrafo 2"))),
+            List.of(new Campo.Interruptor("si", Component.text("i"), true),
+                new Campo.Opcion("opcion", Component.text("o"), valores, 0),
                 new Campo.Texto("texto", Component.text("t"), Component.empty(), TextoPrivado.de("a\nb"), 10)),
             Component.text("enviar"), Component.text("cancelar"),
-            respuestas -> hechos.add(respuestas.opcion("opcion") + "|" + respuestas.texto("texto").leer()),
+            respuestas -> hechos.add(respuestas.encendido("si") + "|" + respuestas.opcion("opcion") + "|" + respuestas.texto("texto").leer()),
             () -> hechos.add("cancelado")));
-        assertEquals(4, ((CustomForm) enviado).content().size());
-        contesta("[null,null,1,\"hola\"]");
-        contesta("[null,null,57,\"hola\"]");
+        assertEquals(5, ((CustomForm) enviado).content().size());
+        contesta("[null,null,true,1,\"hola\"]");
+        contesta("[null,null,false,57,\"hola\"]");
         contesta("[\"mal\"]");
         contesta("");
-        assertEquals(List.of("y|hola", "x|hola", "cancelado", "cancelado"), hechos);
+        assertEquals(List.of("true|y|hola", "false|x|hola", "cancelado", "cancelado"), hechos);
     }
 
     @Test

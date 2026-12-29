@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.firegartmc.mdapl.config.Ajustes;
+import com.firegartmc.mdapl.config.Iconos;
 import com.firegartmc.mdapl.config.Textos;
 import com.firegartmc.mdapl.datos.BaseDatos;
 import com.firegartmc.mdapl.flujo.Contexto;
@@ -32,7 +33,9 @@ import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
+import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -43,6 +46,11 @@ final class Escenario implements AutoCloseable {
     final RelojFalso reloj = new RelojFalso();
     final MenuFalso menus = new MenuFalso();
     final List<String> chat = Collections.synchronizedList(new ArrayList<>());
+    final List<String> barra = Collections.synchronizedList(new ArrayList<>());
+    final List<String> sonidos = Collections.synchronizedList(new ArrayList<>());
+    final List<String> titulos = Collections.synchronizedList(new ArrayList<>());
+    /** Lo que está programado para más tarde. */
+    private final List<Runnable> aplazadas = Collections.synchronizedList(new ArrayList<>());
     final StringBuffer consola = new StringBuffer();
     final List<Player> conectados = new ArrayList<>();
     final YamlConfiguration config = recurso("config.yml");
@@ -83,14 +91,23 @@ final class Escenario implements AutoCloseable {
         when(servidor.getPlayer(any(UUID.class))).thenAnswer(llamada -> conectados.stream()
             .filter(p -> p.getUniqueId().equals(llamada.getArgument(0))).findFirst().orElse(null));
 
-        Hilo hilo = registro::proteger;
+        Hilo hilo = (operacion, ticks, tarea) -> {
+            if (ticks <= 0) {
+                registro.proteger(operacion, tarea);
+            } else {
+                aplazadas.add(() -> registro.proteger(operacion, tarea));
+            }
+        };
         Textos textos = new Textos(recurso("messages.yml"), registro);
         equipo = new Equipo(servidor);
-        avisos = new Avisos(servidor, hilo, registro, () -> textos, equipo);
+        avisos = new Avisos(servidor, hilo, registro, this::ajustes, () -> textos, equipo);
         base = new BaseDatos(carpeta.resolve("buzon.db"));
         base.abrir().join();
-        servicio = new BuzonService(base, () -> ajustes().limites(), reloj, avisos::novedades);
-        Contexto contexto = new Contexto(servicio, menus, equipo, hilo, registro, this::ajustes, () -> textos);
+        servicio = new BuzonService(base, () -> ajustes().limites(), reloj, avisos);
+        avisos.enlazar(servicio);
+        Iconos iconos = new Iconos(recurso("iconos.yml"));
+        Contexto contexto = new Contexto(servicio, menus, equipo, hilo, registro, this::ajustes, () -> textos,
+            () -> iconos);
         jugador = new FlujoJugador(contexto);
         escucha = new FlujoEscucha(contexto, jugador::principal);
         supervision = new FlujoSupervision(contexto, jugador::principal);
@@ -118,6 +135,12 @@ final class Escenario implements AutoCloseable {
             llamada -> llamada.getArgument(0).equals("buzon.usar") || tiene.contains(llamada.<String>getArgument(0)));
         doAnswer(llamada -> chat.add(nombre + ": " + MenuFalso.plano(llamada.getArgument(0))))
             .when(persona).sendMessage(any(Component.class));
+        doAnswer(llamada -> barra.add(nombre + ": " + MenuFalso.plano(llamada.getArgument(0))))
+            .when(persona).sendActionBar(any(Component.class));
+        doAnswer(llamada -> sonidos.add(nombre + ": " + llamada.<Sound>getArgument(0).name().asString()))
+            .when(persona).playSound(any(Sound.class));
+        doAnswer(llamada -> titulos.add(MenuFalso.plano(llamada.<Title>getArgument(0).title())))
+            .when(persona).showTitle(any(Title.class));
         return persona;
     }
 
@@ -128,12 +151,21 @@ final class Escenario implements AutoCloseable {
         }
     }
 
+    /** Deja pasar el tiempo: hace lo aplazado, una vez. */
+    void pasaUnRato() {
+        List<Runnable> ahora = List.copyOf(aplazadas);
+        aplazadas.clear();
+        ahora.forEach(Runnable::run);
+        esperar();
+    }
+
     /** Escribe y envía un mensaje anónimo pasando por todas las pantallas; devuelve el código. */
     String escribe(Player persona, String texto, String... cambios) {
         jugador.principal(persona);
         esperar();
         menus.pulsar("Escribir un mensaje");
         esperar();
+        menus.pulsar("Cómo me siento");
         String[] todos = java.util.Arrays.copyOf(cambios, cambios.length + 2);
         todos[cambios.length] = "texto";
         todos[cambios.length + 1] = texto;

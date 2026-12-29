@@ -39,6 +39,10 @@ public sealed interface Campo {
         }
     }
 
+    /** Algo que se enciende o se apaga. */
+    record Interruptor(String clave, Component etiqueta, boolean inicial) implements Campo {
+    }
+
     record Valor(String id, Component etiqueta) {
     }
 }

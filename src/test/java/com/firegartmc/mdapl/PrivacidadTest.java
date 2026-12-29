@@ -6,15 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.firegartmc.mdapl.datos.Sql;
 import com.firegartmc.mdapl.menu.Campo;
+import com.firegartmc.mdapl.menu.Parrafo;
 import com.firegartmc.mdapl.menu.Respuestas;
 import com.firegartmc.mdapl.modelo.Bloqueo;
 import com.firegartmc.mdapl.modelo.CasoEscucha;
 import com.firegartmc.mdapl.modelo.CasoPropio;
 import com.firegartmc.mdapl.modelo.CasoReportado;
+import com.firegartmc.mdapl.modelo.Estadisticas;
 import com.firegartmc.mdapl.modelo.Mensaje;
 import com.firegartmc.mdapl.modelo.ResumenCaso;
 import com.firegartmc.mdapl.modelo.ResumenReporte;
 import com.firegartmc.mdapl.modelo.TipoAyuda;
+import com.firegartmc.mdapl.modelo.Valoracion;
 import com.firegartmc.mdapl.util.TextoPrivado;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -57,7 +60,8 @@ class PrivacidadTest {
             e.servicio.responder(id, codigo, TextoPrivado.de(CANARIO + " respuesta")).join();
             e.equipo.marcar(eva, true);
             e.servicio.seguimiento(ana.getUniqueId(), codigo, TextoPrivado.de(CANARIO + " seguimiento")).join();
-            e.avisos.recordarEquipo(e.servicio);
+            e.pasaUnRato();
+            e.avisos.recordarEquipo();
             e.esperar();
 
             // Un fallo en mitad de un envío, con el texto dentro de la operación.
@@ -67,6 +71,7 @@ class PrivacidadTest {
             e.esperar();
             e.menus.pulsar("Escribir un mensaje");
             e.esperar();
+            e.menus.pulsar("Familia");
             e.menus.rellenar("texto", CANARIO + " que no se pudo guardar");
             e.menus.si();
             e.esperar();
@@ -75,7 +80,7 @@ class PrivacidadTest {
             // Y un error ajeno que lleva el texto en su mensaje.
             e.registro.error("prueba", new IllegalStateException("got " + CANARIO, new RuntimeException(CANARIO)));
 
-            String todo = e.consola + String.join("\n", e.chat) + capturado.toString(StandardCharsets.UTF_8);
+            String todo = e.consola + String.join("\n", e.chat) + String.join("\n", e.barra) + capturado.toString(StandardCharsets.UTF_8);
             assertTrue(e.consola.toString().contains("Error interno"), "los fallos sí se anotan");
             assertFalse(e.chat.isEmpty(), "los avisos sí se envían");
             assertFalse(todo.contains(CANARIO), todo);
@@ -92,16 +97,17 @@ class PrivacidadTest {
         TextoPrivado texto = TextoPrivado.de(CANARIO);
         Mensaje mensaje = new Mensaje(1, false, texto, false, Mensaje.Revision.SIN_REPORTE);
         ResumenCaso resumen = new ResumenCaso("ABCDE", "animo", TipoAyuda.LEER,
-            com.firegartmc.mdapl.modelo.EstadoCaso.NUEVO, false, java.time.LocalDate.EPOCH);
+            com.firegartmc.mdapl.modelo.EstadoCaso.NUEVO, false, java.time.LocalDate.EPOCH, false);
         Component visible = Component.text(CANARIO);
         for (Object objeto : new Object[] {
-            texto, mensaje, new CasoPropio(resumen, true, 1, List.of(mensaje)),
-            new CasoEscucha(resumen, CANARIO, com.firegartmc.mdapl.modelo.Asignacion.NADIE, false, List.of(mensaje)),
+            texto, mensaje, new CasoPropio(resumen, true, 1, Valoracion.SIN_DECIR, List.of(mensaje)),
+            new CasoEscucha(resumen, CANARIO, com.firegartmc.mdapl.modelo.Asignacion.NADIE, false,
+                Valoracion.SIN_DECIR, List.of(mensaje)),
             new CasoReportado(1, "otro", 1, resumen, List.of(mensaje)),
             new Campo.Texto("texto", Component.empty(), Component.empty(), texto, 10),
             new Respuestas().conTexto("texto", CANARIO),
-            new com.firegartmc.mdapl.menu.MenuView(visible, List.of(visible), List.of(), 1),
-            new com.firegartmc.mdapl.menu.ConfirmView(visible, List.of(visible), visible, visible, () -> { }, () -> { }),
+            new com.firegartmc.mdapl.menu.MenuView(visible, List.of(Parrafo.de(visible)), List.of(), 1),
+            new com.firegartmc.mdapl.menu.ConfirmView(visible, List.of(Parrafo.de(visible)), visible, visible, () -> { }, () -> { }),
         }) {
             assertFalse(objeto.toString().contains(CANARIO), objeto.getClass().getName());
         }
@@ -110,7 +116,7 @@ class PrivacidadTest {
     @Test
     void loQueRecibenLosMenusNoLlevaUuid() {
         for (Class<?> tipo : List.of(CasoEscucha.class, CasoPropio.class, CasoReportado.class, ResumenCaso.class,
-            ResumenReporte.class, Mensaje.class, Bloqueo.class)) {
+            ResumenReporte.class, Mensaje.class, Bloqueo.class, Estadisticas.class)) {
             for (RecordComponent parte : tipo.getRecordComponents()) {
                 assertFalse(parte.getType().equals(UUID.class) || parte.getGenericType().getTypeName().contains("UUID"),
                     tipo + "." + parte.getName());

@@ -24,6 +24,9 @@ public interface MenuService {
     /** false si lo que escriba el jugador podría acabar en los registros del servidor. */
     boolean escrituraSegura(Player jugador);
 
+    /** Quita la pantalla que tenga abierta, si la hay, sin mostrar otra. */
+    void cerrar(Player jugador);
+
     /** Olvida lo que estuviera abierto, incluido cualquier borrador. */
     void olvidar(UUID jugador);
 }

@@ -13,9 +13,14 @@ import com.firegartmc.mdapl.modelo.CasoPropio;
 import com.firegartmc.mdapl.modelo.EstadoCaso;
 import com.firegartmc.mdapl.modelo.Filtro;
 import com.firegartmc.mdapl.modelo.Mensaje;
+import com.firegartmc.mdapl.modelo.Preferencias;
+import com.firegartmc.mdapl.modelo.Resolucion;
 import com.firegartmc.mdapl.modelo.ResultadoAccion;
 import com.firegartmc.mdapl.modelo.ResultadoEnvio;
+import com.firegartmc.mdapl.modelo.ResumenCaso;
 import com.firegartmc.mdapl.modelo.TipoAyuda;
+import com.firegartmc.mdapl.modelo.Valoracion;
+import com.firegartmc.mdapl.servicio.Avisador;
 import com.firegartmc.mdapl.servicio.BuzonService;
 import com.firegartmc.mdapl.servicio.Limites;
 import com.firegartmc.mdapl.util.TextoPrivado;
@@ -47,7 +52,8 @@ class BuzonServiceTest {
 
     private final RelojFalso reloj = new RelojFalso();
     private final List<UUID> avisados = Collections.synchronizedList(new ArrayList<>());
-    private Limites limites = new Limites(3, 60, 3, 2, 7, 30, 5);
+    private final List<String> alEquipo = Collections.synchronizedList(new ArrayList<>());
+    private Limites limites = new Limites(3, 60, 3, 2, 7, 30, 5, 48, 7);
     private BaseDatos base;
     private BuzonService servicio;
 
@@ -55,7 +61,32 @@ class BuzonServiceTest {
     void abrir() {
         base = new BaseDatos(carpeta.resolve("buzon.db"));
         base.abrir().join();
-        servicio = new BuzonService(base, () -> limites, reloj, avisados::add);
+        servicio = new BuzonService(base, () -> limites, reloj, new Avisador() {
+            @Override
+            public void autor(UUID autor) {
+                avisados.add(autor);
+            }
+
+            @Override
+            public void equipo(String codigo) {
+                alEquipo.add(codigo);
+            }
+
+            @Override
+            public void pasado(UUID persona) {
+                avisados.add(persona);
+            }
+
+            @Override
+            public void supervision() {
+                alEquipo.add("supervisión");
+            }
+
+            @Override
+            public void pausada(UUID persona) {
+                avisados.add(persona);
+            }
+        });
     }
 
     @AfterEach
@@ -64,7 +95,7 @@ class BuzonServiceTest {
     }
 
     private String crear(UUID autor, String texto) {
-        ResultadoEnvio resultado = servicio.crear(autor, null, "animo", TipoAyuda.CONSEJO, TextoPrivado.de(texto)).join();
+        ResultadoEnvio resultado = servicio.crear(autor, null, "animo", TipoAyuda.CONSEJO, false, TextoPrivado.de(texto)).join();
         assertEquals(ResultadoEnvio.Estado.OK, resultado.estado());
         reloj.avanzar(Duration.ofSeconds(61));
         return resultado.codigo();
@@ -116,7 +147,7 @@ class BuzonServiceTest {
 
     @Test
     void quienSoloQuiereSerLeidoSeEnteraDeQueLeLeyeron() {
-        String codigo = servicio.crear(ANA, null, "animo", TipoAyuda.LEER, TextoPrivado.de("hola")).join().codigo();
+        String codigo = servicio.crear(ANA, null, "animo", TipoAyuda.LEER, false, TextoPrivado.de("hola")).join().codigo();
         servicio.abrir(ESCUCHA, codigo).join();
         assertEquals(1, servicio.novedades(ANA).join());
         assertEquals(List.of(ANA), avisados);
@@ -127,7 +158,7 @@ class BuzonServiceTest {
         String anonimo = crear(ANA, "hola");
         assertNull(servicio.abrir(ESCUCHA, anonimo).join().orElseThrow().nombre());
 
-        String conNombre = servicio.crear(BETO, "Beto", "animo", TipoAyuda.LEER, TextoPrivado.de("hola")).join().codigo();
+        String conNombre = servicio.crear(BETO, "Beto", "animo", TipoAyuda.LEER, false, TextoPrivado.de("hola")).join().codigo();
         assertEquals("Beto", servicio.abrir(ESCUCHA, conNombre).join().orElseThrow().nombre());
     }
 
@@ -189,8 +220,8 @@ class BuzonServiceTest {
 
     @Test
     void aplicaEsperaLimiteDiarioYCasosAbiertos() {
-        limites = new Limites(2, 60, 0, 2, 7, 30, 5);
-        servicio.crear(ANA, null, "animo", TipoAyuda.LEER, TextoPrivado.de("uno")).join();
+        limites = new Limites(2, 60, 0, 2, 7, 30, 5, 48, 7);
+        servicio.crear(ANA, null, "animo", TipoAyuda.LEER, false, TextoPrivado.de("uno")).join();
         ResultadoEnvio pronto = servicio.puedeEnviar(ANA).join();
         assertEquals(ResultadoEnvio.Estado.ESPERA, pronto.estado());
         assertEquals(60, pronto.dato());
@@ -206,7 +237,7 @@ class BuzonServiceTest {
         reloj.avanzar(Duration.ofDays(1));
         assertTrue(servicio.puedeEnviar(ANA).join().correcto());
 
-        limites = new Limites(0, 0, 1, 2, 7, 30, 5);
+        limites = new Limites(0, 0, 1, 2, 7, 30, 5, 48, 7);
         assertEquals(ResultadoEnvio.Estado.CASOS_ABIERTOS, servicio.puedeEnviar(ANA).join().estado());
     }
 
@@ -253,12 +284,12 @@ class BuzonServiceTest {
         UUID otraSupervision = UUID.randomUUID();
         long reporte = servicio.reportes(otraSupervision, 1).join().elementos().getFirst().id();
         assertTrue(servicio.abrirReporte(SUPERVISOR, reporte).join().isEmpty());
-        assertFalse(servicio.resolver(SUPERVISOR, reporte, false).join());
+        assertFalse(servicio.resolver(SUPERVISOR, reporte, Resolucion.DESCARTAR).join());
         // Tampoco quien escribió el caso.
         assertTrue(servicio.reportes(ANA, 1).join().elementos().isEmpty());
 
         assertEquals(respuesta, servicio.abrirReporte(otraSupervision, reporte).join().orElseThrow().mensajeReportado());
-        assertTrue(servicio.resolver(otraSupervision, reporte, false).join());
+        assertTrue(servicio.resolver(otraSupervision, reporte, Resolucion.DESCARTAR).join());
         assertEquals(0, servicio.reportesPendientes(otraSupervision).join());
         assertEquals(Mensaje.Revision.REVISADO, servicio.abrirPropio(ANA, codigo).join().orElseThrow()
             .mensajes().getLast().revision());
@@ -270,7 +301,7 @@ class BuzonServiceTest {
         responder(ESCUCHA, codigo, "respuesta mala");
         servicio.reportar(ANA, codigo, unicaRespuesta(ANA, codigo), "juzga").join();
         long reporte = servicio.reportes(SUPERVISOR, 1).join().elementos().getFirst().id();
-        assertTrue(servicio.resolver(SUPERVISOR, reporte, true).join());
+        assertTrue(servicio.resolver(SUPERVISOR, reporte, Resolucion.RETIRAR).join());
 
         CasoPropio caso = servicio.abrirPropio(ANA, codigo).join().orElseThrow();
         assertEquals(EstadoCaso.NUEVO, caso.resumen().estado());
@@ -282,7 +313,7 @@ class BuzonServiceTest {
 
     @Test
     void filtraYPagina() {
-        limites = new Limites(0, 0, 0, 2, 7, 30, 2);
+        limites = new Limites(0, 0, 0, 2, 7, 30, 2, 48, 7);
         List<String> codigos = Stream.of("a", "b", "c").map(texto -> crear(ANA, texto)).toList();
         servicio.tomar(ESCUCHA, codigos.getFirst()).join();
 
@@ -340,6 +371,130 @@ class BuzonServiceTest {
         String codigo = crear(ANA, ataque);
         assertEquals(ataque, servicio.abrir(ESCUCHA, codigo).join().orElseThrow().mensajes().getFirst().texto().leer());
         assertTrue(servicio.abrir(ESCUCHA, "x' OR '1'='1").join().isEmpty());
+    }
+
+    @Test
+    void unCasoEsperaHastaQueAlguienLoAtiende() {
+        String codigo = crear(ANA, "hola");
+        assertEquals(List.of(codigo), alEquipo);
+        assertEquals(1, servicio.pendientes(ESCUCHA).join());
+        assertEquals(1, servicio.pendientesSi(ESCUCHA, List.of("OTRO", codigo)).join());
+        assertEquals(0, servicio.pendientesSi(ESCUCHA, List.of("OTRO")).join());
+        assertEquals(0, servicio.pendientes(ANA).join(), "nadie atiende lo suyo");
+
+        servicio.abrir(ESCUCHA, codigo).join();
+        assertEquals(1, servicio.pendientes(OTRA_ESCUCHA).join(), "que alguien lo abra no basta");
+        servicio.tomar(ESCUCHA, codigo).join();
+        assertEquals(1, servicio.pendientes(ESCUCHA).join(), "falta responder");
+        assertEquals(0, servicio.pendientes(OTRA_ESCUCHA).join(), "ya lo lleva otra persona");
+        assertEquals(codigo, servicio.bandeja(ESCUCHA, Filtro.POR_ATENDER, 1).join().elementos().getFirst().codigo());
+
+        servicio.soltar(ESCUCHA, codigo).join();
+        assertEquals(1, servicio.pendientes(OTRA_ESCUCHA).join(), "volvió a la bandeja");
+        responder(OTRA_ESCUCHA, codigo, "respuesta");
+        assertEquals(0, servicio.pendientes(OTRA_ESCUCHA).join());
+        assertEquals(0, servicio.pendientes(ESCUCHA).join());
+    }
+
+    @Test
+    void loUrgenteSalePrimero() {
+        String uno = crear(ANA, "uno");
+        String dos = servicio.crear(BETO, null, "animo", TipoAyuda.CONSEJO, true, TextoPrivado.de("dos")).join().codigo();
+        List<ResumenCaso> lista = servicio.bandeja(ESCUCHA, Filtro.TODOS, 1).join().elementos();
+        assertEquals(List.of(dos, uno), lista.stream().map(ResumenCaso::codigo).toList());
+        assertTrue(lista.getFirst().pronto());
+    }
+
+    @Test
+    void quienEscribioDiceSiLeAyudoYPuedeCerrar() {
+        String codigo = crear(ANA, "hola");
+        assertFalse(servicio.valorar(ANA, codigo, true).join(), "aún no hay respuesta");
+        responder(ESCUCHA, codigo, "respuesta");
+        assertTrue(servicio.abrirPropio(ANA, codigo).join().orElseThrow().sePuedeValorar());
+        assertFalse(servicio.valorar(BETO, codigo, true).join(), "no es suyo");
+        assertTrue(servicio.valorar(ANA, codigo, true).join());
+        assertFalse(servicio.abrirPropio(ANA, codigo).join().orElseThrow().sePuedeValorar());
+        assertEquals(Valoracion.AYUDO, servicio.abrir(ESCUCHA, codigo).join().orElseThrow().valoracion());
+        assertEquals(1, servicio.estadisticas().join().ayudo());
+
+        assertFalse(servicio.cerrarPropio(BETO, codigo).join());
+        assertTrue(servicio.cerrarPropio(ANA, codigo).join());
+        assertFalse(servicio.cerrarPropio(ANA, codigo).join());
+        assertEquals(EstadoCaso.CERRADO, estado(ANA, codigo));
+        assertEquals(ResultadoEnvio.Estado.NO_DISPONIBLE,
+            servicio.seguimiento(ANA, codigo, TextoPrivado.de("x")).join().estado());
+    }
+
+    @Test
+    void unCasoAbandonadoVuelveALaBandeja() {
+        String codigo = crear(ANA, "hola");
+        String respondido = crear(BETO, "hola");
+        servicio.tomar(ESCUCHA, codigo).join();
+        responder(ESCUCHA, respondido, "respuesta");
+        alEquipo.clear();
+        reloj.avanzar(Duration.ofHours(47));
+        assertEquals(0, servicio.liberarAbandonados().join());
+        reloj.avanzar(Duration.ofHours(1));
+        assertEquals(1, servicio.liberarAbandonados().join(), "el respondido se queda con quien lo lleva");
+        assertEquals(List.of(codigo), alEquipo);
+        assertEquals(EstadoCaso.NUEVO, estado(ANA, codigo));
+        assertEquals(ResultadoAccion.OK, servicio.tomar(OTRA_ESCUCHA, codigo).join());
+
+        limites = new Limites(3, 60, 3, 2, 7, 30, 5, 0, 7);
+        reloj.avanzar(Duration.ofDays(5));
+        assertEquals(0, servicio.liberarAbandonados().join(), "0 lo desactiva");
+    }
+
+    @Test
+    void supervisionPuedeDarUnaPausaAQuienRespondio() {
+        String codigo = crear(ANA, "hola");
+        String tomado = crear(BETO, "hola");
+        String suyo = crear(ESCUCHA, "también necesito hablar");
+        responder(ESCUCHA, codigo, "respuesta mala");
+        servicio.tomar(ESCUCHA, tomado).join();
+        servicio.reportar(ANA, codigo, unicaRespuesta(ANA, codigo), "juzga").join();
+        long reporte = servicio.reportes(SUPERVISOR, 1).join().elementos().getFirst().id();
+        avisados.clear();
+        alEquipo.clear();
+        assertTrue(servicio.resolver(SUPERVISOR, reporte, Resolucion.PAUSAR).join());
+
+        assertEquals(List.of(ESCUCHA, ANA), avisados);
+        assertEquals(List.of(codigo, tomado), alEquipo);
+        assertTrue(servicio.pausa(ESCUCHA).join().isPresent());
+        assertTrue(servicio.pausa(OTRA_ESCUCHA).join().isEmpty());
+        assertTrue(servicio.bandeja(ESCUCHA, Filtro.TODOS, 1).join().elementos().isEmpty());
+        assertEquals(ResultadoAccion.NO_EXISTE, servicio.tomar(ESCUCHA, tomado).join());
+        assertEquals(EstadoCaso.NUEVO, estado(BETO, tomado));
+        assertTrue(servicio.abrirPropio(ESCUCHA, suyo).join().isPresent(), "sigue pudiendo usar el buzón");
+
+        reloj.avanzar(Duration.ofDays(7));
+        servicio.purgar().join();
+        assertTrue(servicio.pausa(ESCUCHA).join().isEmpty());
+        assertEquals(ResultadoAccion.OK, servicio.tomar(ESCUCHA, tomado).join());
+    }
+
+    @Test
+    void lasPreferenciasSoloSeGuardanSiCambian() {
+        assertEquals(Preferencias.INICIALES, servicio.preferencias(ANA).join());
+        Preferencias calladas = new Preferencias(true, false, false);
+        servicio.guardar(ANA, calladas).join();
+        assertEquals(calladas, servicio.preferencias(ANA).join());
+        assertEquals(Preferencias.INICIALES, servicio.preferencias(BETO).join());
+        servicio.guardar(ANA, Preferencias.INICIALES).join();
+        assertEquals(0, base.transaccion(c -> Sql.contar(c, "SELECT COUNT(*) FROM preferencias")).join());
+    }
+
+    @Test
+    void cuentaSinSenalarANadie() {
+        assertNull(servicio.estadisticas().join().primeraRespuesta());
+        String codigo = crear(ANA, "hola");
+        crear(BETO, "hola");
+        reloj.avanzar(Duration.ofMinutes(28));
+        responder(ESCUCHA, codigo, "respuesta");
+        var totales = servicio.estadisticas().join();
+        assertEquals(1, totales.esperando());
+        assertEquals(1, totales.respondidos());
+        assertEquals(30, totales.primeraRespuesta().toMinutes());
     }
 
     private String contenidoEnDisco() throws Exception {

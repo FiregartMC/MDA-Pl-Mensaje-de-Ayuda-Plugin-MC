@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.Component;
 
 /** Pantalla con campos para rellenar. */
-public record FormView(Component titulo, List<Component> cuerpo, List<Campo> campos, Component enviar,
+public record FormView(Component titulo, List<Parrafo> cuerpo, List<Campo> campos, Component enviar,
                        Component cancelar, Consumer<Respuestas> alEnviar, Runnable alCancelar) {
 
     public FormView {

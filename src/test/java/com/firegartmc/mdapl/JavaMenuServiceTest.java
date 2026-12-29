@@ -7,12 +7,16 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.firegartmc.mdapl.menu.Campo;
 import com.firegartmc.mdapl.menu.ConfirmView;
 import com.firegartmc.mdapl.menu.FormView;
+import com.firegartmc.mdapl.menu.Icono;
 import com.firegartmc.mdapl.menu.MenuView;
+import com.firegartmc.mdapl.menu.Parrafo;
 import com.firegartmc.mdapl.menu.java.JavaMenuService;
 import com.firegartmc.mdapl.util.RegistroSeguro;
 import com.firegartmc.mdapl.util.TextoPrivado;
@@ -80,7 +84,7 @@ class JavaMenuServiceTest {
         simulados.add(mockStatic(Dialog.class));
 
         menus = new JavaMenuService(new RegistroSeguro(Logger.getAnonymousLogger()), () -> Component.text("Cerrar"),
-            () -> registraDialogos, fallos::add);
+            icono -> null, () -> registraDialogos, fallos::add);
     }
 
     @AfterEach
@@ -98,10 +102,10 @@ class JavaMenuServiceTest {
 
     private void abrirMenu() {
         botones.clear();
-        menus.menu(jugador, new MenuView(Component.text("Título"), List.of(Component.text("cuerpo")),
-            List.of(new MenuView.Boton(Component.text("A"), () -> hechos.add("A")),
-                new MenuView.Boton(Component.text("B"), () -> hechos.add("B"))), 1));
-        assertEquals(2, botones.size());
+        menus.menu(jugador, new MenuView(Component.text("Título"), List.of(Parrafo.de(Component.text("cuerpo"))),
+            List.of(new MenuView.Boton(Icono.NINGUNO, Component.text("A"), null, () -> hechos.add("A")),
+                new MenuView.Boton(Icono.NINGUNO, Component.text("B"), null, () -> hechos.add("B"))), 1));
+        assertEquals(3, botones.size(), "los dos y el de cerrar");
     }
 
     private void pulsar(Player quien, String datos, Map<String, String> campos) {
@@ -113,6 +117,8 @@ class JavaMenuServiceTest {
     private void enviar(Player quien, Key id, String clave, String boton, Map<String, String> campos) {
         DialogResponseView respuesta = mock(DialogResponseView.class);
         when(respuesta.getText(any())).thenAnswer(llamada -> campos.get(llamada.<String>getArgument(0)));
+        // El cliente envía los interruptores como byte, no como texto.
+        when(respuesta.getBoolean(any())).thenAnswer(llamada -> "sí".equals(campos.get(llamada.<String>getArgument(0))));
         when(respuesta.getText("mdapl_clave")).thenReturn(clave);
         when(respuesta.getText("mdapl_boton")).thenReturn(boton);
         PlayerGameConnection conexion = mock(PlayerGameConnection.class);
@@ -132,6 +138,28 @@ class JavaMenuServiceTest {
         assertEquals(List.of("B"), hechos);
         pulsar(jugador, segundo, Map.of());
         assertEquals(List.of("B"), hechos, "la clave solo sirve una vez");
+    }
+
+    @Test
+    void unDialogoQueYaNoRespondeSeQuita() throws InterruptedException {
+        abrirMenu();
+        String boton = botones.getFirst();
+        pulsar(jugador, boton, Map.of());
+        pulsar(jugador, boton, Map.of());
+        verify(jugador, never()).closeDialog();
+        Thread.sleep(3100);
+        pulsar(jugador, boton, Map.of());
+        verify(jugador).closeDialog();
+        assertEquals(List.of("A"), hechos, "la acción no se repite");
+    }
+
+    @Test
+    void cerrarQuitaElDialogo() {
+        abrirMenu();
+        pulsar(jugador, botones.getLast(), Map.of());
+        verify(jugador).closeDialog();
+        pulsar(jugador, botones.getFirst(), Map.of());
+        assertTrue(hechos.isEmpty(), "ya no hay nada abierto");
     }
 
     @Test
@@ -168,6 +196,7 @@ class JavaMenuServiceTest {
         enviar(jugador, Key.key("mdapl", "menu"), partes.group(1), "99", Map.of());
         assertTrue(hechos.isEmpty());
         assertEquals(List.of(jugador), fallos);
+        verify(jugador).closeDialog();
     }
 
     @Test
@@ -187,17 +216,18 @@ class JavaMenuServiceTest {
             new Campo.Valor("y", Component.text("Y")));
         FormView vista = new FormView(Component.text("F"), List.of(),
             List.of(new Campo.Opcion("opcion", Component.text("o"), valores, 0),
+                new Campo.Interruptor("si", Component.text("i"), true),
                 new Campo.Texto("texto", Component.text("t"), Component.empty(), TextoPrivado.VACIO, 10)),
             Component.text("enviar"), Component.text("cancelar"),
-            respuestas -> hechos.add(respuestas.opcion("opcion") + "|" + respuestas.texto("texto").leer()),
+            respuestas -> hechos.add(respuestas.encendido("si") + "|" + respuestas.opcion("opcion") + "|" + respuestas.texto("texto").leer()),
             () -> hechos.add("cancelado"));
         menus.formulario(jugador, vista);
-        pulsar(jugador, botones.get(0), Map.of("opcion", "y", "texto", "hola\nmundo"));
+        pulsar(jugador, botones.get(0), Map.of("opcion", "y", "si", "sí", "texto", "hola\nmundo"));
         menus.formulario(jugador, vista);
         pulsar(jugador, botones.get(2), Map.of("opcion", "inventada"));
         menus.formulario(jugador, vista);
         pulsar(jugador, botones.get(5), Map.of("texto", "no se envía"));
-        assertEquals(List.of("y|hola\nmundo", "x|", "cancelado"), hechos);
+        assertEquals(List.of("true|y|hola\nmundo", "false|x|", "cancelado"), hechos);
     }
 
     @Test

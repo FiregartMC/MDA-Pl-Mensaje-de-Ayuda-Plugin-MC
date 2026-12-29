@@ -4,7 +4,7 @@ import java.util.List;
 import net.kyori.adventure.text.Component;
 
 /** Pantalla con dos respuestas. */
-public record ConfirmView(Component titulo, List<Component> cuerpo, Component si, Component no, Runnable alAceptar,
+public record ConfirmView(Component titulo, List<Parrafo> cuerpo, Component si, Component no, Runnable alAceptar,
                           Runnable alRechazar) {
 
     public ConfirmView {

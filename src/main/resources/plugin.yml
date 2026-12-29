@@ -13,6 +13,7 @@ commands:
   buzon:
     description: Abre el buzón de escucha.
     usage: /buzon
+    aliases: [mda]
 
 permissions:
   buzon.usar:

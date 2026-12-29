@@ -5,6 +5,7 @@ import com.firegartmc.mdapl.menu.ConfirmView;
 import com.firegartmc.mdapl.menu.FormView;
 import com.firegartmc.mdapl.menu.MenuService;
 import com.firegartmc.mdapl.menu.MenuView;
+import com.firegartmc.mdapl.menu.Parrafo;
 import com.firegartmc.mdapl.menu.Respuestas;
 import java.util.List;
 import java.util.UUID;
@@ -45,6 +46,11 @@ final class MenuFalso implements MenuService {
     }
 
     @Override
+    public void cerrar(Player jugador) {
+        limpiar();
+    }
+
+    @Override
     public void olvidar(UUID jugador) {
         limpiar();
     }
@@ -68,13 +74,13 @@ final class MenuFalso implements MenuService {
     }
 
     String cuerpo() {
-        List<Component> cuerpo = menu != null ? menu.cuerpo() : pregunta != null ? pregunta.cuerpo()
+        List<Parrafo> cuerpo = menu != null ? menu.cuerpo() : pregunta != null ? pregunta.cuerpo()
             : formulario.cuerpo();
-        return cuerpo.stream().map(MenuFalso::plano).collect(Collectors.joining("\n"));
+        return cuerpo.stream().map(parrafo -> plano(parrafo.texto())).collect(Collectors.joining("\n"));
     }
 
     List<String> botones() {
-        return menu.botones().stream().map(boton -> plano(boton.etiqueta())).toList();
+        return menu.botones().stream().map(MenuFalso::plano).toList();
     }
 
     /** Todo lo que se ve en la pantalla. */
@@ -82,13 +88,14 @@ final class MenuFalso implements MenuService {
         String extra = menu != null ? String.join("\n", botones()) : formulario != null
             ? formulario.campos().stream().map(campo -> plano(campo.etiqueta()) + switch (campo) {
                 case Campo.Texto t -> t.inicial().leer();
+                case Campo.Interruptor i -> String.valueOf(i.inicial());
                 case Campo.Opcion o -> o.valores().stream().map(v -> plano(v.etiqueta())).toList().toString();
             }).collect(Collectors.joining("\n")) : "";
         return titulo() + "\n" + cuerpo() + "\n" + extra;
     }
 
     void pulsar(String parte) {
-        menu.botones().stream().filter(boton -> plano(boton.etiqueta()).contains(parte)).findFirst()
+        menu.botones().stream().filter(boton -> plano(boton).contains(parte)).findFirst()
             .orElseThrow(() -> new AssertionError("No hay botón '" + parte + "' en " + botones())).accion().run();
     }
 
@@ -112,10 +119,17 @@ final class MenuFalso implements MenuService {
             }
             switch (campo) {
                 case Campo.Texto t -> respuestas.conTexto(t.clave(), nuevo == null ? t.inicial().leer() : nuevo);
+                case Campo.Interruptor i -> respuestas.conInterruptor(i.clave(),
+                    nuevo == null ? i.inicial() : Boolean.parseBoolean(nuevo));
                 case Campo.Opcion o -> respuestas.conOpcion(o.clave(), o.validar(nuevo));
             }
         }
         formulario.alEnviar().accept(respuestas);
+    }
+
+    /** El nombre del botón y, entre corchetes, su explicación. */
+    private static String plano(MenuView.Boton boton) {
+        return plano(boton.etiqueta()) + (boton.detalle() == null ? "" : " [" + plano(boton.detalle()) + "]");
     }
 
     static String plano(Component texto) {

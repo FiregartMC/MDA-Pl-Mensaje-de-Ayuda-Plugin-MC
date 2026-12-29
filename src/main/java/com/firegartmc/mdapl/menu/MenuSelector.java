@@ -35,6 +35,11 @@ public final class MenuSelector implements MenuService {
     }
 
     @Override
+    public void cerrar(Player jugador) {
+        para(jugador).cerrar(jugador);
+    }
+
+    @Override
     public void olvidar(UUID jugador) {
         plataformas.forEach(plataforma -> plataforma.olvidar(jugador));
     }

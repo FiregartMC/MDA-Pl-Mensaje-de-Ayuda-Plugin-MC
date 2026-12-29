@@ -5,6 +5,7 @@ import com.firegartmc.mdapl.menu.ConfirmView;
 import com.firegartmc.mdapl.menu.FormView;
 import com.firegartmc.mdapl.menu.MenuPlataforma;
 import com.firegartmc.mdapl.menu.MenuView;
+import com.firegartmc.mdapl.menu.Parrafo;
 import com.firegartmc.mdapl.menu.Respuestas;
 import com.firegartmc.mdapl.util.Hilo;
 import com.firegartmc.mdapl.util.RegistroSeguro;
@@ -21,6 +22,7 @@ import org.geysermc.cumulus.form.ModalForm;
 import org.geysermc.cumulus.form.SimpleForm;
 import org.geysermc.cumulus.form.util.FormBuilder;
 import org.geysermc.cumulus.response.CustomFormResponse;
+import org.geysermc.cumulus.util.FormImage;
 import org.geysermc.floodgate.api.FloodgateApi;
 
 /**
@@ -64,6 +66,11 @@ public final class BedrockMenuService implements MenuPlataforma {
         return true;
     }
 
+    /** En Bedrock un formulario se cierra solo al pulsar cualquier botón. */
+    @Override
+    public void cerrar(Player jugador) {
+    }
+
     /** Floodgate descarta los formularios pendientes cuando el jugador se va. */
     @Override
     public void olvidar(UUID jugador) {
@@ -75,7 +82,12 @@ public final class BedrockMenuService implements MenuPlataforma {
             .title(simple(vista.titulo()))
             .content(cuerpo(vista.cuerpo()));
         for (MenuView.Boton boton : vista.botones()) {
-            formulario.button(simple(boton.etiqueta()));
+            String imagen = boton.icono().bedrock();
+            if (imagen.isEmpty()) {
+                formulario.button(etiqueta(boton));
+            } else {
+                formulario.button(etiqueta(boton), FormImage.Type.PATH, imagen);
+            }
         }
         formulario.validResultHandler(respuesta -> responder(jugador,
             () -> vista.botones().get(respuesta.clickedButtonId()).accion().run()));
@@ -98,14 +110,15 @@ public final class BedrockMenuService implements MenuPlataforma {
     @Override
     public void formulario(Player jugador, FormView vista) {
         CustomForm.Builder formulario = CustomForm.builder().title(simple(vista.titulo()));
-        for (Component parrafo : vista.cuerpo()) {
-            formulario.label(CON_COLOR.serialize(parrafo) + "\n");
+        for (Parrafo parrafo : vista.cuerpo()) {
+            formulario.label(CON_COLOR.serialize(parrafo.texto()) + "\n");
         }
         for (Campo campo : vista.campos()) {
             switch (campo) {
                 // En Bedrock el cuadro es de un solo renglón: los saltos de un borrador se cambian por espacios.
                 case Campo.Texto t -> formulario.input(simple(t.etiqueta()), simple(t.pista()),
                     t.inicial().leer().replace('\n', ' '));
+                case Campo.Interruptor i -> formulario.toggle(simple(i.etiqueta()), i.inicial());
                 case Campo.Opcion o -> formulario.dropdown(simple(o.etiqueta()),
                     o.valores().stream().map(valor -> simple(valor.etiqueta())).toList(), o.inicial());
             }
@@ -145,6 +158,7 @@ public final class BedrockMenuService implements MenuPlataforma {
             Object valor = respuesta.next();
             switch (campo) {
                 case Campo.Texto t -> leidas.conTexto(t.clave(), valor instanceof String texto ? texto : "");
+                case Campo.Interruptor i -> leidas.conInterruptor(i.clave(), Boolean.TRUE.equals(valor));
                 case Campo.Opcion o -> leidas.conOpcion(o.clave(),
                     o.enPosicion(valor instanceof Number posicion ? posicion.intValue() : -1));
             }
@@ -152,8 +166,14 @@ public final class BedrockMenuService implements MenuPlataforma {
         return leidas;
     }
 
-    private static String cuerpo(List<Component> parrafos) {
-        return parrafos.stream().map(CON_COLOR::serialize).collect(Collectors.joining("§r\n\n"));
+    /** El nombre en negrita y, debajo, la explicación. Los colores del menú no se leen sobre un botón claro. */
+    private static String etiqueta(MenuView.Boton boton) {
+        return boton.detalle() == null ? simple(boton.etiqueta())
+            : "§l" + simple(boton.etiqueta()) + "§r\n§8" + simple(boton.detalle());
+    }
+
+    private static String cuerpo(List<Parrafo> parrafos) {
+        return parrafos.stream().map(parrafo -> CON_COLOR.serialize(parrafo.texto())).collect(Collectors.joining("§r\n\n"));
     }
 
     private static String simple(Component texto) {

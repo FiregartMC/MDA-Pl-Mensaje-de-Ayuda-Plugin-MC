@@ -17,8 +17,9 @@ import org.junit.jupiter.api.io.TempDir;
 /** Recorre las pantallas como lo haría cada persona. */
 class FlujosTest {
 
-    private static final String AVISO = "Este buzón no es para emergencias y puede tardar. En México: Línea de la "
-        + "Vida 800 911 2000, gratis, 24 horas. Peligro inmediato: 911";
+    static final String AVISO = "Este buzón no es para emergencias y puede tardar. Si tú o alguien corre peligro, "
+        + "llama al número de emergencias de tu país o busca a un adulto de confianza.";
+    private static final String TEMA = "Cómo me siento";
 
     @TempDir
     Path carpeta;
@@ -41,7 +42,7 @@ class FlujosTest {
     private void abrirCaso(Player escucha, String codigo) {
         e.escucha.panel(escucha);
         e.esperar();
-        m.pulsar("Bandeja");
+        m.pulsar("Por atender");
         e.esperar();
         m.pulsar("Filtrar");
         m.pulsar("Todos");
@@ -55,13 +56,14 @@ class FlujosTest {
         m.pulsar("Tomar");
         e.esperar();
         m.pulsar("Responder");
+        m.pulsar("Empezar en blanco");
         m.rellenar("texto", texto);
         m.si();
         e.esperar();
     }
 
     @Test
-    void elAvisoDeEmergenciaApareceEnCadaPasoDelEnvio() {
+    void elAvisoDeEmergenciaSaleAlEntrarYAntesDeEnviar() {
         Player ana = e.entra("Ana");
         e.jugador.principal(ana);
         e.esperar();
@@ -69,13 +71,14 @@ class FlujosTest {
 
         m.pulsar("Escribir un mensaje");
         e.esperar();
-        assertTrue(m.cuerpo().contains(AVISO), "formulario");
+        assertEquals(6, m.botones().stream().filter(b -> !b.contains("Volver") && !b.contains("Otro")).count());
+        m.pulsar("Familia");
+        assertEquals("familia", ((Campo.Opcion) m.formulario().campos().getFirst()).enPosicion(-1), "ya elegido");
         assertTrue(m.cuerpo().contains("quien administra la base de datos podría identificarte"));
         assertTrue(m.cuerpo().contains("No incluyas datos personales"));
 
         m.rellenar("texto", "");
         assertTrue(m.cuerpo().contains("Escribe algo"));
-        assertTrue(m.cuerpo().contains(AVISO), "formulario con error");
 
         m.rellenar("texto", "hola");
         assertEquals("¿Enviar este mensaje?", m.titulo());
@@ -84,7 +87,34 @@ class FlujosTest {
 
         m.si();
         e.esperar();
-        assertTrue(m.cuerpo().contains(AVISO), "enviado");
+        assertTrue(m.cuerpo().contains("Gracias por contarlo"));
+        assertFalse(m.cuerpo().contains("800 911"), "sin saber el país no se da una línea concreta");
+    }
+
+    @Test
+    void laLineaDeMexicoSoloSaleAQuienJuegaEnEseIdioma() {
+        Player ana = e.entra("Ana");
+        when(ana.locale()).thenReturn(java.util.Locale.of("es", "MX"));
+        e.jugador.principal(ana);
+        e.esperar();
+        assertTrue(m.cuerpo().contains("En México: Línea de la Vida 800 911 2000 · Emergencias 911"));
+        m.pulsar("Líneas de ayuda");
+        assertEquals("México", m.botones().getFirst());
+
+        // Ecuador se ordena primero, pero no tiene renglón de fábrica.
+        when(ana.locale()).thenReturn(java.util.Locale.of("es", "EC"));
+        m.pulsar("Volver");
+        e.esperar();
+        assertFalse(m.cuerpo().contains("Emergencias 911"));
+        m.pulsar("Líneas de ayuda");
+        assertEquals("Ecuador", m.botones().getFirst());
+
+        when(ana.locale()).thenReturn(java.util.Locale.of("es", "MX"));
+        e.config.set("emergencia.linea-segun-idioma", false);
+        m.pulsar("Volver");
+        e.esperar();
+        assertFalse(m.cuerpo().contains("Línea de la Vida"));
+        assertTrue(m.cuerpo().contains(AVISO), "el aviso general sigue");
     }
 
     @Test
@@ -98,7 +128,7 @@ class FlujosTest {
         e.esperar();
         assertTrue(m.cuerpo().contains("Espera"));
         assertTrue(m.cuerpo().contains(AVISO));
-        assertTrue(m.botones().contains("Líneas de ayuda por país"));
+        assertTrue(m.botones().toString().contains("Líneas de ayuda"));
 
         Player eva = e.entra("Eva", "buzon.escucha");
         e.servicio.bloquear(eva.getUniqueId(), codigo).join();
@@ -130,6 +160,7 @@ class FlujosTest {
         e.esperar();
         m.pulsar("Escribir un mensaje");
         e.esperar();
+        m.pulsar(TEMA);
         String largo = "a".repeat(1_501);
         m.rellenar("texto", largo, "tema", "familia");
         assertTrue(m.cuerpo().contains("1501"));
@@ -175,7 +206,7 @@ class FlujosTest {
         Player eva = e.entra("Eva", "buzon.escucha");
         String codigo = e.escribe(ana, "mi mensaje");
         responder(eva, codigo, "gracias por contarlo");
-        assertEquals("Ana: [Buzón] Tienes novedades en tu buzón. Escribe /buzon", e.chat.getLast());
+        assertEquals("Ana: Buzón » Tienes novedades en tu buzón. Escribe /buzon", e.chat.getLast());
 
         e.jugador.principal(ana);
         e.esperar();
@@ -195,6 +226,8 @@ class FlujosTest {
         m.pulsar("Tomar");
         e.esperar();
         m.pulsar("Responder");
+        m.pulsar("Agradecer y escuchar");
+        assertTrue(((Campo.Texto) m.formulario().campos().getLast()).inicial().leer().startsWith("Gracias por confiar"));
         assertTrue(m.cuerpo().contains("adulto de confianza"));
         m.rellenar("texto", "borrador");
         assertEquals("Vista previa", m.titulo());
@@ -251,15 +284,15 @@ class FlujosTest {
         e.esperar();
         m.pulsar(codigo);
         e.esperar();
-        m.pulsar("Añadir un mensaje (quedan 2)");
-        assertTrue(m.cuerpo().contains(AVISO));
+        m.pulsar("Te quedan 2");
+        assertTrue(m.cuerpo().contains("No incluyas datos personales"));
         m.rellenar("texto", "algo más");
         assertTrue(m.cuerpo().contains(AVISO));
         m.si();
         e.esperar();
         m.pulsar("Volver");
         e.esperar();
-        assertTrue(m.botones().contains("Añadir un mensaje (quedan 1)"));
+        assertTrue(m.botones().contains("Añadir un mensaje [Te quedan 1]"));
         m.pulsar("Reportar");
         m.rellenar("motivo", "datos");
         m.si();
@@ -278,7 +311,7 @@ class FlujosTest {
         assertTrue(m.cuerpo().contains("Respuesta reportada\nrespuesta dudosa"));
         assertFalse(m.todo().contains("Ana"), "supervisión no ve el nombre ni en casos firmados");
         assertFalse(m.todo().contains("Eva"));
-        m.pulsar("Retirar");
+        m.pulsar("Retirar la respuesta");
         m.si();
         e.esperar();
         assertTrue(m.cuerpo().contains("Reporte resuelto"));
@@ -317,7 +350,7 @@ class FlujosTest {
         when(eva.hasPermission("buzon.escucha")).thenReturn(false);
         m.pulsar("Tomar");
         e.esperar();
-        assertTrue(e.chat.getLast().startsWith("Eva: No tienes permiso"));
+        assertTrue(e.chat.getLast().startsWith("Eva: Buzón » No tienes permiso"));
         assertEquals(com.firegartmc.mdapl.modelo.EstadoCaso.LEIDO,
             e.servicio.abrirPropio(ana.getUniqueId(), codigo).join().orElseThrow().resumen().estado());
     }
@@ -332,9 +365,9 @@ class FlujosTest {
         assertTrue(e.chat.isEmpty(), "no está conectado");
 
         e.conectados.add(ana);
-        e.avisos.alEntrar(e.servicio, ana.getUniqueId());
+        e.avisos.alEntrar(ana.getUniqueId());
         e.esperar();
-        assertEquals(java.util.List.of("Ana: [Buzón] Tienes novedades en tu buzón. Escribe /buzon"), e.chat);
+        assertEquals(java.util.List.of("Ana: Buzón » Tienes novedades en tu buzón. Escribe /buzon"), e.chat);
     }
 
     @Test
@@ -358,6 +391,145 @@ class FlujosTest {
         }
         m.pulsar("Chile");
         assertTrue(m.cuerpo().contains("*4141"));
+    }
+
+    @Test
+    void decirSiAyudoYCerrarElCaso() {
+        Player ana = e.entra("Ana");
+        Player eva = e.entra("Eva", "buzon.escucha");
+        String codigo = e.escribe(ana, "mi mensaje");
+        responder(eva, codigo, "respuesta");
+        e.jugador.misMensajes(ana);
+        e.esperar();
+        m.pulsar(codigo);
+        e.esperar();
+        m.pulsar("¿Te ayudó?");
+        m.pulsar("Sí");
+        e.esperar();
+        assertTrue(m.cuerpo().contains("Gracias por decirlo"));
+        m.pulsar("Volver");
+        e.esperar();
+        assertFalse(m.botones().toString().contains("¿Te ayudó?"), "solo se pregunta una vez");
+        m.pulsar("Cerrar este caso");
+        m.si();
+        e.esperar();
+        assertTrue(m.cuerpo().contains("Caso cerrado"));
+
+        abrirCaso(eva, codigo);
+        assertTrue(m.cuerpo().contains("le ayudó"));
+        assertTrue(m.cuerpo().contains("Estado: Cerrado"));
+
+        e.escucha.panel(eva);
+        e.esperar();
+        m.pulsar("Cómo va el buzón");
+        e.esperar();
+        assertTrue(m.cuerpo().contains("Cerrados: 1"));
+        assertTrue(m.cuerpo().contains("Dijeron que les ayudó: 1"));
+    }
+
+    @Test
+    void loUrgenteSeVeEnLaBandeja() {
+        Player eva = e.entra("Eva", "buzon.escucha");
+        String codigo = e.escribe(e.entra("Ana"), "mi mensaje", "prisa", "pronto");
+        abrirCaso(eva, codigo);
+        assertTrue(m.cuerpo().contains("Pidió que lo lean pronto"));
+        m.pulsar("Volver");
+        e.esperar();
+        assertTrue(m.botones().getFirst().contains("Pronto · "));
+    }
+
+    @Test
+    void loQueSeApagaDesaparece() {
+        for (String funcion : e.config.getConfigurationSection("funciones").getKeys(false)) {
+            e.config.set("funciones." + funcion, false);
+        }
+        Player ana = e.entra("Ana");
+        Player eva = e.entra("Eva", "buzon.escucha");
+        e.jugador.principal(ana);
+        e.esperar();
+        assertFalse(m.botones().toString().contains("respiro"));
+        String codigo = e.escribe(ana, "mi mensaje", "firma", "nombre", "prisa", "pronto");
+        abrirCaso(eva, codigo);
+        assertTrue(m.cuerpo().contains("De: Anónimo"));
+        assertFalse(m.cuerpo().contains("pronto"));
+        m.pulsar("Tomar");
+        e.esperar();
+        m.pulsar("Responder");
+        m.rellenar("texto", "respuesta");
+        m.si();
+        e.esperar();
+        e.jugador.misMensajes(ana);
+        e.esperar();
+        m.pulsar(codigo);
+        e.esperar();
+        assertFalse(m.botones().toString().contains("¿Te ayudó?"));
+    }
+
+    @Test
+    void elHorarioSaleCuandoNoHayNadie() {
+        e.config.set("equipo.horario", "de 18:00 a 21:00");
+        e.jugador.principal(e.entra("Ana"));
+        e.esperar();
+        m.pulsar("Escribir un mensaje");
+        e.esperar();
+        assertTrue(m.cuerpo().contains("Suele haber alguien: de 18:00 a 21:00"));
+    }
+
+    @Test
+    void laPausaParaRespirarAvanzaYSePuedeCortar() {
+        e.config.set("respirar.vueltas", 1);
+        Player ana = e.entra("Ana");
+        e.jugador.respirar().abrir(ana);
+        assertTrue(m.cuerpo().contains("12 segundos"));
+        m.si();
+        assertTrue(m.vacio(), "sin nada delante");
+        for (int i = 0; i < 12; i++) {
+            e.pasaUnRato();
+        }
+        assertEquals(java.util.List.of("Inhala", "Sostén", "Suelta el aire", "Bien hecho"), e.titulos);
+
+        e.titulos.clear();
+        e.jugador.respirar().abrir(ana);
+        m.si();
+        e.jugador.principal(ana);
+        e.esperar();
+        for (int i = 0; i < 12; i++) {
+            e.pasaUnRato();
+        }
+        assertEquals(java.util.List.of("Inhala"), e.titulos, "abrir el buzón la termina");
+    }
+
+    @Test
+    void quienEstaEnPausaNoVeCasos() {
+        Player ana = e.entra("Ana");
+        Player eva = e.entra("Eva", "buzon.escucha");
+        Player sol = e.entra("Sol", "buzon.supervisor");
+        String codigo = e.escribe(ana, "mi mensaje");
+        responder(eva, codigo, "respuesta dudosa");
+        e.equipo.marcar(eva, true);
+        e.jugador.misMensajes(ana);
+        e.esperar();
+        m.pulsar(codigo);
+        e.esperar();
+        m.pulsar("Reportar");
+        m.rellenar();
+        m.si();
+        e.esperar();
+        e.supervision.panel(sol);
+        e.esperar();
+        m.pulsar(codigo);
+        e.esperar();
+        m.pulsar("dar una pausa");
+        assertTrue(m.cuerpo().contains("durante 7 días"));
+        m.si();
+        e.esperar();
+
+        assertTrue(e.chat.toString().contains("Eva: Buzón » Supervisión te apartó"));
+        assertFalse(e.equipo.disponible(eva));
+        e.escucha.panel(eva);
+        e.esperar();
+        assertTrue(m.cuerpo().contains("te dio una pausa hasta el"));
+        assertEquals(java.util.List.of("Volver"), m.botones());
     }
 
     @Test

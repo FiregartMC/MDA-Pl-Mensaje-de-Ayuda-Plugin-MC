@@ -28,9 +28,8 @@ public final class BaseDatos implements AutoCloseable {
         T ejecutar(Connection conexion) throws SQLException;
     }
 
-    private static final int VERSION_ESQUEMA = 1;
-
-    private static final String[] ESQUEMA = {
+    /** Cambios del esquema, uno por versión. Los ya publicados no se modifican: se añade otro al final. */
+    private static final String[][] VERSIONES = {{
         """
         CREATE TABLE casos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,7 +79,25 @@ public final class BaseDatos implements AutoCloseable {
             creado INTEGER NOT NULL
         )""",
         "CREATE INDEX envios_uuid ON envios (uuid, creado)",
-    };
+    }, {
+        "ALTER TABLE casos ADD COLUMN pronto INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE casos ADD COLUMN ayudo INTEGER",
+        "ALTER TABLE casos ADD COLUMN tomado_en INTEGER",
+        // Los casos que ya estaban tomados cuentan desde ahora.
+        "UPDATE casos SET tomado_en = CAST(strftime('%s', 'now') AS INTEGER) * 1000 WHERE asignado_uuid IS NOT NULL",
+        """
+        CREATE TABLE preferencias (
+            uuid TEXT PRIMARY KEY,
+            avisos INTEGER NOT NULL,
+            equipo INTEGER NOT NULL,
+            sonido INTEGER NOT NULL
+        )""",
+        """
+        CREATE TABLE pausas (
+            uuid TEXT PRIMARY KEY,
+            vence INTEGER NOT NULL
+        )""",
+    }};
 
     private final ExecutorService hilo = Executors.newSingleThreadExecutor(
         tarea -> Thread.ofPlatform().name("MDA-Pl base de datos").daemon().unstarted(tarea));
@@ -91,7 +108,7 @@ public final class BaseDatos implements AutoCloseable {
         this.archivo = archivo;
     }
 
-    /** Abre el archivo y crea las tablas si hace falta. */
+    /** Abre el archivo y crea o pone al día las tablas si hace falta. */
     public CompletableFuture<Void> abrir() {
         return CompletableFuture.runAsync(() -> {
             try {
@@ -139,15 +156,17 @@ public final class BaseDatos implements AutoCloseable {
 
     private void migrar() throws SQLException {
         int version = Sql.uno(conexion, "PRAGMA user_version", fila -> fila.getInt(1)).orElse(0);
-        if (version > VERSION_ESQUEMA) {
+        if (version > VERSIONES.length) {
             throw new SQLException("La base de datos es de una versión más nueva del plugin");
         }
-        if (version < VERSION_ESQUEMA) {
+        for (int i = version; i < VERSIONES.length; i++) {
+            String[] cambios = VERSIONES[i];
+            int nueva = i + 1;
             enTransaccion(c -> {
-                for (String sentencia : ESQUEMA) {
+                for (String sentencia : cambios) {
                     Sql.ejecutar(c, sentencia);
                 }
-                return Sql.ejecutar(c, "PRAGMA user_version = " + VERSION_ESQUEMA);
+                return Sql.ejecutar(c, "PRAGMA user_version = " + nueva);
             });
         }
     }

@@ -11,33 +11,46 @@
 Un jugador escribe cómo se siente, de forma anónima si quiere,<br>
 y una persona del equipo de escucha del servidor lo lee y le responde.
 
-[Cómo funciona](#-cómo-funciona) · [Instalar](#-instalar) · [Comandos](#-comandos-y-permisos) · [Privacidad](#-privacidad) · [Compilar](#-compilar)
+[Novedades](#-novedades) · [Cómo funciona](#-cómo-funciona) · [Instalar](#-instalar) · [Personalizar](#-personalizar) · [Comandos](#-comandos-y-permisos) · [Privacidad](#-privacidad) · [Compilar](#-compilar)
 
 </div>
 
-> [!CAUTION]
-> **Esto no es un servicio de emergencia ni sustituye a profesionales.** Quienes responden son jugadores, y pueden tardar.
->
-> En México: **Línea de la Vida 800 911 2000**, gratis, 24 horas. Peligro inmediato: **911**.
+> [!NOTE]
+> Es un espacio de apoyo entre jugadores: **no es un servicio de emergencia ni sustituye a profesionales**, y las respuestas pueden tardar. Si tú o alguien corre peligro, llama al número de emergencias de tu país o busca a un adulto de confianza.
+
+<p align="center"><img src="docs/img/menus.png" alt="El menú principal en Java, con botones en dos columnas, y en Bedrock, con un dibujo en cada botón" width="100%"><br>
+<sub>Ilustración de los menús. Usan solo cosas del juego, sin paquete de recursos.</sub></p>
+
+## 🎉 Novedades
+
+**Versión 1.1.0**
+
+- 🔔 **El equipo se entera** cuando llega un mensaje: chat, barra de acción y sonido.
+- 🎨 **Prefijo y colores a tu gusto**, con todo MiniMessage.
+- 🖼️ **Pantallas nuevas** en Java y en Bedrock, con dibujos del propio juego.
+- 🌬️ **Un respiro**: una pausa guiada para respirar.
+- 💬 **Plantillas de respuesta**, "¿Te ayudó?", totales del buzón y más.
+
+La lista completa y cómo actualizar desde 1.0.0 están en [CHANGELOG.md](CHANGELOG.md).
 
 ## ✨ Qué ofrece
 
 | Rol | Qué puede hacer |
 |:--|:--|
-| 💌 **Quien escribe** | Es anónimo por defecto y elige si quiere un consejo o solo que le lean. Ve el estado y las respuestas, añade hasta 2 mensajes por caso, reporta una respuesta o borra su caso. |
-| 🎧 **Quien escucha** | Tiene una bandeja con filtros. Toma, suelta, pasa o cierra casos y ve cómo quedará su respuesta antes de enviarla. Firma siempre como "Equipo de escucha" y tiene una guía breve para escuchar bien. |
-| 🔎 **Quien supervisa** | Solo ve los casos reportados y nunca los nombres. Retira la respuesta o la deja como está. No puede revisar sus propias respuestas. |
+| 💌 **Quien escribe** | Es anónimo por defecto y elige el tema, si quiere un consejo o solo que le lean, y si es con calma o pronto. Ve el estado y las respuestas, dice si le ayudaron, añade hasta 2 mensajes por caso, reporta una respuesta y cierra o borra su caso. |
+| 🎧 **Quien escucha** | Recibe un aviso cuando hay algo por atender. Toma, suelta, pasa o cierra casos, responde desde cero o con una plantilla y ve cómo quedará antes de enviar. Firma siempre como "Equipo de escucha" y tiene una guía breve. |
+| 🔎 **Quien supervisa** | Solo ve los casos reportados y nunca los nombres. Retira la respuesta, la deja como está o da una pausa a quien la escribió. No puede revisar sus propias respuestas. |
 
 - **Java y Bedrock por igual.** Diálogos de Paper en Java y formularios de Floodgate en Bedrock, con las mismas funciones.
-- **Los números de ayuda siempre a la vista.** Salen en el menú principal, antes de enviar y también al llegar a un límite.
-- **Números de 20 países.** Se cambian en `config.yml`, igual que el aviso.
+- **Avisos discretos.** Solo dicen que hay algo que ver, nunca qué ni de quién. Cada persona elige cuáles recibe y si suenan.
+- **Líneas de ayuda de 20 países**, siempre a un botón. Se cambian en `config.yml`, igual que el aviso.
 - **Nada por comandos.** Se escribe en un cuadro de texto, así que el mensaje no pasa por el chat ni por la consola.
 
 ## 💬 Cómo funciona
 
 ```mermaid
 flowchart LR
-    A["💌 Escribe<br>su mensaje"] --> B["📥 Llega<br>a la bandeja"]
+    A["💌 Escribe<br>su mensaje"] --> B["🔔 El equipo<br>recibe un aviso"]
     B --> C["🎧 Alguien<br>toma el caso"]
     C --> D["👀 Vista previa<br>y respuesta"]
     D --> E["🔔 Aviso al jugador<br>sin contenido"]
@@ -48,6 +61,7 @@ flowchart LR
 ```
 
 - Si el jugador no está conectado cuando le responden, se le avisa al entrar.
+- El aviso al equipo sale unos segundos después, en un momento al azar, para que no se deduzca quién acaba de escribir.
 - Quien escucha puede pausar los envíos de quien escribió un caso, sin saber quién es.
 - Nadie ve en la bandeja sus propios casos.
 
@@ -59,8 +73,8 @@ flowchart LR
 | Java | 25 |
 | Geyser y Floodgate | opcionales, para jugadores de Bedrock |
 
-1. [Compila el plugin](#-compilar) y copia `build/libs/MDA-Pl-1.0.0.jar` en la carpeta `plugins`.
-2. Inicia el servidor. Se crean `config.yml`, `messages.yml` y `buzon.db` en `plugins/MDA-Pl`.
+1. [Compila el plugin](#-compilar) y copia `build/libs/MDA-Pl-1.1.0.jar` en la carpeta `plugins`.
+2. Inicia el servidor. Se crean `config.yml`, `messages.yml`, `iconos.yml` y `buzon.db` en `plugins/MDA-Pl`.
 3. **Revisa los números de ayuda** de `config.yml`, porque cambian con el tiempo. Los que dicen "confirma" tenían fuentes antiguas o que no coincidían, y de Guatemala no se encontró una línea nacional.
 4. Da los permisos a tu equipo. Con LuckPerms:
    ```
@@ -69,15 +83,42 @@ flowchart LR
    ```
 5. Aplica los [ajustes de registro](#registros-del-servidor) del servidor.
 
+¿Vienes de la versión 1.0.0? Sigue los [pasos para actualizar](CHANGELOG.md#-actualizar-desde-100). Se conservan los mensajes y tus cambios.
+
+## 🎨 Personalizar
+
+Después de cambiar un archivo usa `/buzon recargar`.
+
+**El prefijo y los colores**, en `messages.yml`. Admiten todo [MiniMessage](https://docs.papermc.io/adventure/minimessage/format):
+
+```yaml
+prefijo: "<gradient:#ff7eb3:#7afcff><b>MiServidor</b></gradient> <dark_gray>»</dark_gray> "
+
+paleta:
+  principal: "#d8a7ff"   # cambia aquí y cambia en todas las pantallas
+  acento: "#8fd3ff"
+```
+
+| Archivo | Qué se cambia ahí |
+|---|---|
+| `messages.yml` | Prefijo, paleta, todos los textos y las plantillas de respuesta |
+| `iconos.yml` | El dibujo de cada botón en Java y en Bedrock, o quitarlos todos |
+| `config.yml` | Aviso de emergencia, líneas por país, límites, avisos y sonido, temas, y qué funciones están activas |
+
+En los menús de Bedrock solo existen los colores clásicos: cada color se cambia por el más parecido, y los títulos y botones salen sin color.
+
 ## 🎮 Comandos y permisos
 
 | Comando | Qué hace | Permiso | Quién lo tiene |
 |---|---|---|---|
-| `/buzon` | Escribir, ver tus mensajes y leer respuestas | `buzon.usar` | todos |
+| `/buzon` | Abrir el menú principal. También vale `/mda` | `buzon.usar` | todos |
+| `/buzon mensajes` | Tus mensajes y sus respuestas | `buzon.usar` | todos |
+| `/buzon ajustes` | Qué avisos recibes y si suenan | `buzon.usar` | todos |
+| `/buzon respirar` | Una pausa guiada para respirar | ninguno | todos |
 | `/buzon lineas` | Líneas de ayuda por país | ninguno | todos |
-| `/buzon escucha` | Bandeja del equipo de escucha | `buzon.escucha` | **nadie, ni los OP** |
+| `/buzon escucha` | Panel del equipo de escucha | `buzon.escucha` | **nadie, ni los OP** |
 | `/buzon supervision` | Respuestas reportadas | `buzon.supervisor` | **nadie, ni los OP** |
-| `/buzon recargar` | Recargar `config.yml` y `messages.yml` | `buzon.admin` | OP, sin acceso a mensajes |
+| `/buzon recargar` | Recargar los archivos de configuración | `buzon.admin` | OP, sin acceso a mensajes |
 
 > [!WARNING]
 > Un comodín como `*` en LuckPerms concede **todos** los permisos, también los de escucha. Si lo usas, niega `buzon.escucha` y `buzon.supervisor` a quien no deba tenerlos.
@@ -136,6 +177,7 @@ gradlew.bat build        # Windows
 
 ## 📚 Más información
 
+- [Novedades](CHANGELOG.md): qué cambió en cada versión.
 - [Arquitectura](docs/ARQUITECTURA.md): cómo está organizado el código y por qué.
 - [Plan de pruebas](docs/PRUEBAS.md): qué se comprueba solo y qué conviene probar a mano.
 

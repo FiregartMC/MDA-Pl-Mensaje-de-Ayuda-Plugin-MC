@@ -2,16 +2,29 @@
 #
 # Este plugin NO es un servicio de emergencia ni sustituye a profesionales.
 # Después de cambiar algo usa /buzon recargar.
+#
+# Los textos y colores están en messages.yml y los dibujos de los botones en iconos.yml.
+
+# No cambies este número: sirve para poner al día el archivo cuando actualices el plugin.
+version: 2
 
 emergencia:
-  # Aparece siempre en el menú principal, antes de enviar y cuando se alcanza un límite.
-  # <linea> y <emergencias> se reemplazan por los dos números de abajo.
+  # Aparece en el menú principal, antes de enviar y cuando se alcanza un límite.
   # Si lo dejas vacío, el plugin usa el texto original: el aviso no se puede quitar.
-  mensaje: "Este buzón no es para emergencias y puede tardar. En México: Línea de la Vida <linea>, gratis, 24 horas. Peligro inmediato: <emergencias>"
+  mensaje: "Este buzón no es para emergencias y puede tardar. Si tú o alguien corre peligro, llama al número de emergencias de tu país o busca a un adulto de confianza."
+
+  # Debajo del aviso, un renglón pequeño con la línea de ayuda del país del jugador. Solo sale si
+  # el idioma de su juego está en "idiomas" y ese país tiene un texto en "breve". De fábrica solo
+  # lo tiene México. En Bedrock casi toda América Latina juega en "Español (México)".
+  linea-segun-idioma: true
+
+  # Solo si prefieres poner números en el mensaje de arriba: ahí puedes escribir <linea> y
+  # <emergencias>, y se reemplazan por estos.
   linea: "800 911 2000"
   emergencias: "911"
 
-  # Botón "Líneas de ayuda por país". Puedes quitar, cambiar o añadir países.
+  # Botón "Líneas de ayuda". Puedes quitar, cambiar o añadir países. "idiomas" y "breve" son
+  # opcionales; con "idiomas", ese país sale primero en la lista para quien juega en ese idioma.
   #
   # Buscados en fuentes públicas el 27/12/2026, sin llamar a ninguno. Los números cambian:
   # compruébalos antes de abrir el buzón y vuelve a hacerlo cada pocos meses. Donde dice
@@ -20,11 +33,14 @@ emergencia:
     mexico:
       nombre: "México"
       emergencias: "911"
+      idiomas: [es_mx]
+      breve: "Línea de la Vida 800 911 2000"
       lineas:
         - "Línea de la Vida: 800 911 2000 (gratis, 24 horas)"
     argentina:
       nombre: "Argentina"
       emergencias: "911 (policía) o 107 (ambulancia)"
+      idiomas: [es_ar]
       lineas:
         - "Línea nacional de salud mental: 0800 999 0091 (gratis, 24 horas)"
         - "Centro de Asistencia al Suicida: 135 en Buenos Aires y Gran Buenos Aires, 0800 345 1435 en el resto del país (confirma el horario)"
@@ -36,11 +52,13 @@ emergencia:
     brasil:
       nombre: "Brasil"
       emergencias: "190 (policía) o 192 (ambulancia)"
+      idiomas: [pt_br]
       lineas:
         - "CVV: 188 (gratis, 24 horas, en portugués)"
     chile:
       nombre: "Chile"
       emergencias: "131 (ambulancia) o 133 (Carabineros)"
+      idiomas: [es_cl]
       lineas:
         - "Prevención del suicidio: *4141 desde celular (gratis, 24 horas)"
         - "Salud Responde: 600 360 7777 (24 horas)"
@@ -62,6 +80,7 @@ emergencia:
     ecuador:
       nombre: "Ecuador"
       emergencias: "911"
+      idiomas: [es_ec]
       lineas:
         - "Ministerio de Salud: 171, opción 6 (gratis, todos los días de 7:00 a 20:00)"
     el-salvador:
@@ -113,11 +132,13 @@ emergencia:
     uruguay:
       nombre: "Uruguay"
       emergencias: "911"
+      idiomas: [es_uy]
       lineas:
         - "Línea Vida: 0800 0767 o *0767 desde celular (gratis, 24 horas)"
     venezuela:
       nombre: "Venezuela"
       emergencias: "911"
+      idiomas: [es_ve]
       lineas:
         - "PsicoLínea, de la UCAB: 0800 258 6867 (gratis, confirma el número y el horario)"
 
@@ -143,11 +164,54 @@ privacidad:
   dias-retencion: 30
 
 avisos:
+  # Avisa a quien tiene el permiso buzon.escucha cuando llega un mensaje nuevo, le pasan un caso o
+  # entra al servidor y hay mensajes esperando. Hace lo mismo con los reportes para buzon.supervisor.
+  mensaje-nuevo: true
+  # El aviso sale en un momento al azar dentro de estos segundos: si saliera al instante, se podría
+  # deducir quién acaba de escribir. 0 = al instante.
+  retraso-segundos: 10
+  # true = solo se avisa a quien se marcó como disponible en /buzon escucha.
+  solo-disponibles: false
+  # Cada cuántos minutos se recuerda al equipo que hay mensajes por atender. 0 = nunca.
+  recordatorio-equipo-minutos: 30
   # Segundos después de entrar para avisar de que hay novedades.
   segundos-tras-entrar: 5
-  # Cada cuántos minutos se recuerda al equipo que hay casos pendientes. 0 = nunca.
-  # No se avisa al instante a propósito: así no se deduce quién acaba de escribir.
-  recordatorio-equipo-minutos: 15
+  # Mostrar también el aviso encima de la barra de objetos.
+  barra-de-accion: true
+  # Un sonido de Minecraft, como block.note_block.chime o entity.experience_orb.pickup.
+  # Vacío = sin sonido. Cada persona puede apagar los avisos o el sonido en /buzon ajustes.
+  sonido: "block.note_block.chime"
+  volumen: 0.6
+  tono: 1.2
+
+# Partes del buzón que puedes apagar.
+funciones:
+  # Poder elegir entre anónimo y con nombre. Apagado = todo es anónimo.
+  firmar-con-nombre: true
+  # Poder pedir que lo lean pronto. Esos mensajes salen antes en la bandeja.
+  pedir-lectura-pronto: true
+  # Preguntar a quien escribió si la respuesta le ayudó.
+  decir-si-ayudo: true
+  # Ofrecer al equipo las plantillas de messages.yml al responder.
+  plantillas: true
+  # La pausa guiada para respirar.
+  respirar: true
+
+# Segundos de cada paso de la pausa para respirar.
+respirar:
+  vueltas: 4
+  inhalar: 4
+  sostener: 2
+  soltar: 6
+
+equipo:
+  # Se muestra al jugador cuando no hay nadie disponible, por ejemplo "de lunes a viernes, de 18:00
+  # a 21:00 (hora de México)". Vacío = no se muestra.
+  horario: ""
+  # Un caso tomado que lleva estas horas sin respuesta vuelve solo a la bandeja. 0 = nunca.
+  horas-para-devolver-caso: 48
+  # Días que supervisión aparta del equipo a quien dio una respuesta que hubo que retirar.
+  dias-pausa: 7
 
 menus:
   elementos-por-pagina: 8

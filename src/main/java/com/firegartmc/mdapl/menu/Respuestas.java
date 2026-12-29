@@ -20,6 +20,14 @@ public final class Respuestas {
         return this;
     }
 
+    public Respuestas conInterruptor(String clave, boolean encendido) {
+        return conOpcion(clave, Boolean.toString(encendido));
+    }
+
+    public boolean encendido(String clave) {
+        return Boolean.parseBoolean(opciones.get(clave));
+    }
+
     public TextoPrivado texto(String clave) {
         return textos.getOrDefault(clave, TextoPrivado.VACIO);
     }

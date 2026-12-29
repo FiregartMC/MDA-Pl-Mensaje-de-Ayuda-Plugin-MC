@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.firegartmc"
-version = "1.0.0"
+version = "1.1.0"
 description = "Buzón de escucha entre jugadores. No es un servicio de emergencia ni sustituye a profesionales."
 
 val paperVersion = providers.gradleProperty("paperVersion").get()
